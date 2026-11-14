@@ -7,6 +7,36 @@
       "description": "A little room. A whole new perspective.",
       "image": "images/room2-view-0.jpg",
       "position": [
+        0.4814349920509475,
+        0.17670280896128,
+        0.57987023662495
+      ],
+      "matrix": [
+        0.704966664214543,
+        0.05811636817659193,
+        -0.7068553933438747,
+        0,
+        -0.0642426868453312,
+        0.9977726095510978,
+        0.017964037971688124,
+        0,
+        0.7063249464161908,
+        0.03274625262286112,
+        0.7071299868442059,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "fov": 36.5981005287174,
+      "sourceFrame": "images/frame_01459.jpg"
+    },
+    {
+      "title": "By the window",
+      "description": "Natural light, captured in three dimensions.",
+      "image": "images/room2-view-1.jpg",
+      "position": [
         -0.2661397108127709,
         0.26012766749492366,
         -0.14128921754584198
@@ -33,9 +63,9 @@
       "sourceFrame": "images/frame_00260.jpg"
     },
     {
-      "title": "By the window",
-      "description": "Natural light, captured in three dimensions.",
-      "image": "images/room2-view-1.jpg",
+      "title": "The workspace",
+      "description": "Everyday details, reconstructed from video.",
+      "image": "images/room2-view-2.jpg",
       "position": [
         0.2122216661867776,
         0.07570104288207155,
@@ -61,36 +91,6 @@
       ],
       "fov": 36.5981005287174,
       "sourceFrame": "images/frame_00799.jpg"
-    },
-    {
-      "title": "The workspace",
-      "description": "Everyday details, reconstructed from video.",
-      "image": "images/room2-view-2.jpg",
-      "position": [
-        0.4814349920509475,
-        0.17670280896128,
-        0.57987023662495
-      ],
-      "matrix": [
-        0.704966664214543,
-        0.05811636817659193,
-        -0.7068553933438747,
-        0,
-        -0.0642426868453312,
-        0.9977726095510978,
-        0.017964037971688124,
-        0,
-        0.7063249464161908,
-        0.03274625262286112,
-        0.7071299868442059,
-        0,
-        0,
-        0,
-        0,
-        1
-      ],
-      "fov": 36.5981005287174,
-      "sourceFrame": "images/frame_01459.jpg"
     }
   ]
 }
