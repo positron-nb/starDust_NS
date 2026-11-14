@@ -75,5 +75,6 @@ npm run dev     # http://localhost:5173 (not ?calibrate: calibration mode uses t
 | `J` glide to the Wardrobe | Eased motion along the route, every sampled position on the grid, then "You have arrived: Wardrobe" | Pass (13 positions, 0 off the grid) |
 | `T` auto-walk to the Door | Steady walk along the route, then "You have arrived: Door"; banner hides | Pass (18 positions, 0 off the grid) |
 | Walk into furniture (`W`, `D`, `S`, `A` held) | Movement stops or slides; position never leaves the walkable grid | Pass (933 samples, 0 off the grid) |
+| Production (https://stardust-ns.vercel.app/) after the merge | Same bundle as the local build; guide loads; search → glide → arrival | Pass (bundle `index-D7x0eT2I.js` matches; 9 POIs, 77x73 grid; 7 glide positions, 0 off the grid) |
 | Real pointer lock: crosshair aim label, click to select | Aim label "<name> · click for details" | **To verify on the deployed URL** (the test pane blocks pointer lock) |
 | FPS with route ribbon and labels | No visible drop compared with plain walking | **To measure** on a desktop browser |
