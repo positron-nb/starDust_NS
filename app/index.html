@@ -5,16 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>StarDust — Step inside</title>
     <meta name="description" content="Photorealistic first-person walkthrough of a real indoor room reconstructed from smartphone capture with 3D Gaussian Splatting." />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b1a'/%3E%3Cpath d='M16 3l3.4 8.1L28 12.3l-6.5 5.7 2 8.6L16 22l-7.5 4.6 2-8.6L4 12.3l8.6-1.2z' fill='%23ffd98a'/%3E%3C/svg%3E" />
+    <meta name="theme-color" content="#0a0b0d" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%230a0b0d'/%3E%3Cpath d='M16 5l2.9 7 7.5 1-5.6 4.9 1.7 7.4L16 21.3l-6.5 4 1.7-7.4L5.6 13l7.5-1z' fill='%23ffc24d'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body class="landing">
     <canvas id="viewport" tabindex="0" aria-label="3D walkthrough viewport"></canvas>
 
-    <header class="brand" aria-label="Model information">
+    <header class="brand glass" aria-label="Model information">
       <div class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 32 32"><path d="M16 3l3.4 8.1L28 12.3l-6.5 5.7 2 8.6L16 22l-7.5 4.6 2-8.6L4 12.3l8.6-1.2z" /></svg>
       </div>
@@ -23,14 +24,14 @@
         <div class="brand-model"><span id="model-name">Loading…</span><span id="provenance" class="badge" hidden></span></div>
       </div>
     </header>
-    <div class="top-actions"><span class="live-label"><i></i> LIVE 3D EXPERIENCE</span><button id="btn-share" class="text-btn" type="button">Share space ↗</button><button id="btn-help" class="text-btn" type="button" aria-label="Open walkthrough help">?</button></div>
+    <div class="top-actions glass"><span class="live-label"><i></i> LIVE 3D EXPERIENCE</span><button id="btn-share" class="text-btn" type="button">Share space ↗</button><button id="btn-help" class="text-btn" type="button" aria-label="Open walkthrough help">?</button></div>
 
     <!-- Loading / start / paused overlay -->
     <section id="overlay" class="overlay" role="region" aria-labelledby="overlay-title">
       <div class="card">
         <div class="intro-copy">
         <p class="eyebrow"><span></span> A REAL SPACE. A NEW WAY TO SEE IT.</p>
-        <h1 id="overlay-title">Some spaces<br/>deserve a <em>closer look.</em></h1>
+        <h1 id="overlay-title">Some spaces deserve<br/>a <em>closer look.</em></h1>
         <p id="overlay-sub" class="sub">An ordinary room, captured on a phone. Step into its digital twin and make yourself at home.</p>
         <div class="experience-tags"><span>✦ Real-world capture</span><span>↗ No installation</span></div>
 
@@ -46,7 +47,7 @@
         </div>
 
         <p id="touch-note" class="touch-note" hidden>Drag to look around. Use the on-screen arrows to move through the room.</p>
-        <button id="start" class="btn primary" type="button" disabled>Step inside <span aria-hidden="true">↗</span></button>
+        <button id="start" class="btn primary" type="button" data-magnetic disabled>Step inside <span aria-hidden="true">↗</span></button>
         <button id="btn-preview" class="preview-btn" type="button" disabled>Or explore the highlights <span aria-hidden="true">→</span></button>
 
         <ul class="keys" aria-label="Controls">
@@ -59,7 +60,7 @@
         </ul>
         <p class="drop-hint">Made from a smartphone video. Best experienced with a keyboard &amp; mouse.</p>
         </div>
-        <div class="intro-visual">
+        <div class="intro-visual glass" data-tilt>
           <div class="visual-caption"><span>THE SPACE COLLECTION</span><span class="space-switch"><button id="space-prev" type="button" aria-label="Previous space" hidden>‹</button><span id="space-count">01 / 01</span><button id="space-next" type="button" aria-label="Next space" hidden>›</button></span></div>
           <img id="hero-preview" src="/images/room2-view-0.jpg" alt="Room2 reconstructed window wall and workspace" />
           <div class="visual-footer"><div><span class="eyebrow">CAPTURED, NOT MODELLED</span><h2>A familiar place.<br/>An unfamiliar perspective.</h2></div><span class="visual-star" aria-hidden="true">✦</span></div>
@@ -72,23 +73,23 @@
     <!-- Round 2 guide: POI labels, search, POI card, active route -->
     <div id="poi-layer" class="poi-layer" hidden></div>
     <div id="search" class="search" role="search">
-      <label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <label class="search-box glass"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
         <input id="search-input" type="search" placeholder="Search this room: desk, bed, door…" autocomplete="off" spellcheck="false" aria-label="Search places in this room" aria-controls="search-results" /><kbd>/</kbd></label>
-      <ul id="search-results" class="search-results" role="listbox" aria-label="Places"></ul>
+      <ul id="search-results" class="search-results glass" role="listbox" aria-label="Places"></ul>
     </div>
-    <aside id="poi-card" class="poi-card" hidden aria-live="polite">
+    <aside id="poi-card" class="poi-card glass" hidden aria-live="polite">
       <button id="poi-close" class="text-btn poi-close" type="button" aria-label="Close place details">✕</button>
       <div class="poi-head"><span id="poi-icon" class="poi-icon" aria-hidden="true"></span><div><span id="poi-category" class="eyebrow"></span><h2 id="poi-name"></h2></div></div>
       <p id="poi-description"></p>
       <p id="poi-route" class="poi-route mono"></p>
-      <div class="row"><button id="poi-guide" class="btn primary" type="button">Guide me there</button><button id="poi-jump" class="btn ghost" type="button">Glide there</button></div>
+      <div class="row"><button id="poi-guide" class="btn primary" type="button" data-magnetic>Guide me there</button><button id="poi-jump" class="btn ghost" type="button">Glide there</button></div>
       <p class="poi-keys"><kbd>G</kbd> guide <kbd>J</kbd> glide <kbd>/</kbd> search</p>
     </aside>
-    <div id="nav-banner" class="nav-banner" hidden role="status"><span class="nav-arrow" aria-hidden="true">➤</span><div><span class="eyebrow">GUIDING YOU TO</span><b id="nav-text"></b><span id="nav-meta" class="mono"></span></div><button id="nav-auto" class="btn ghost" type="button" aria-pressed="false">▶ Walk me there</button><button id="nav-stop" class="btn ghost" type="button">End</button></div>
+    <div id="nav-banner" class="nav-banner glass" hidden role="status"><span class="nav-arrow" aria-hidden="true">➤</span><div><span class="eyebrow">GUIDING YOU TO</span><b id="nav-text"></b><span id="nav-meta" class="mono"></span></div><button id="nav-auto" class="btn ghost" type="button" aria-pressed="false">▶ Walk me there</button><button id="nav-stop" class="btn ghost" type="button">End</button></div>
     <div id="aim-label" class="aim-label" hidden></div>
 
     <!-- Floating controls -->
-    <nav class="dock" aria-label="Viewer controls">
+    <nav class="dock glass" aria-label="Viewer controls">
       <button id="btn-views" class="icon-btn" type="button" title="Explore saved views" aria-label="Explore saved views" disabled><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 14l5-5 5 6 3-3 5 5"/><circle cx="16" cy="9" r="1"/></svg></button>
       <button id="btn-open" class="icon-btn" type="button" title="Open a model file from your computer (or drop it on the page)" aria-label="Open model file">
         <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M12 10v6M9 13l3-3 3 3" /></svg>
@@ -108,7 +109,7 @@
       </button>
     </nav>
 
-    <aside id="hud" class="hud mono" aria-label="Technical status" hidden>
+    <aside id="hud" class="hud mono glass" aria-label="Technical status" hidden>
       <div><span>FPS</span><b id="hud-fps">–</b></div>
       <div><span>Splats</span><b id="hud-splats">–</b></div>
       <div><span>Model</span><b id="hud-size">–</b></div>
@@ -117,19 +118,19 @@
       <div><span>Mode</span><b id="hud-mode">idle</b></div>
     </aside>
 
-    <section id="scene-browser" class="scene-browser" aria-label="Saved room viewpoints" hidden>
+    <section id="scene-browser" class="scene-browser glass" aria-label="Saved room viewpoints" hidden>
       <div class="scene-heading"><div><span class="eyebrow">A CHANGE OF PERSPECTIVE</span><h2>Take a closer look.</h2></div><button id="btn-tour" type="button" class="text-btn" aria-pressed="false">▷ Play highlights</button></div>
       <div id="view-list" class="view-list"></div>
       <p class="scene-note">Saved camera views · Select a view or step inside to roam freely.</p>
     </section>
-    <aside id="room-map" class="room-map" hidden aria-label="Room walk boundary and camera position"><div class="map-heading"><span id="map-title">ROOM OUTLINE</span><span id="map-heading">N ↑</span></div><svg id="map-svg" viewBox="0 0 160 110" role="img" aria-label="Walk boundary with your current position"><path id="map-area"/><g id="map-floor"></g><polyline id="map-path" points=""/><circle id="map-goal" r="3.2" visibility="hidden"/><g id="map-pois"></g><g id="map-camera"><path d="M0 -12 L-7 6 L0 3 L7 6Z"/></g></svg><span class="map-legend"><i></i> You are here <i class="lg-poi"></i> Place <i class="lg-path"></i> Route</span></aside>
-    <div id="walk-hint" class="walk-hint" hidden><kbd>W A S D</kbd> Move <span>·</span> Mouse to look <span>·</span> <kbd>Esc</kbd> Pause</div>
-    <div id="view-caption" class="view-caption" hidden><span class="eyebrow">YOU'RE EXPLORING</span><h2 id="view-title"></h2><p id="view-description"></p><button id="btn-roam" class="btn primary" type="button">Walk from here ↗</button></div>
+    <aside id="room-map" class="room-map glass" hidden aria-label="Room walk boundary and camera position"><div class="map-heading"><span id="map-title">ROOM OUTLINE</span><span id="map-heading">N ↑</span></div><svg id="map-svg" viewBox="0 0 160 110" role="img" aria-label="Walk boundary with your current position"><path id="map-area"/><g id="map-floor"></g><polyline id="map-path" points=""/><circle id="map-goal" r="3.2" visibility="hidden"/><g id="map-pois"></g><g id="map-camera"><path d="M0 -12 L-7 6 L0 3 L7 6Z"/></g></svg><span class="map-legend"><i></i> You are here <i class="lg-poi"></i> Place <i class="lg-path"></i> Route</span></aside>
+    <div id="walk-hint" class="walk-hint glass" hidden><kbd>W A S D</kbd> Move <span>·</span> Mouse to look <span>·</span> <kbd>Esc</kbd> Pause</div>
+    <div id="view-caption" class="view-caption glass" hidden><span class="eyebrow">YOU'RE EXPLORING</span><h2 id="view-title"></h2><p id="view-description"></p><button id="btn-roam" class="btn primary" type="button" data-magnetic>Walk from here ↗</button></div>
     <div id="touch-move" class="touch-move" hidden aria-label="Touch movement controls"><button data-move="KeyW" aria-label="Move forward">↑</button><button data-move="KeyA" aria-label="Move left">←</button><button data-move="KeyS" aria-label="Move backward">↓</button><button data-move="KeyD" aria-label="Move right">→</button></div>
-    <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title"><div class="help-heading"><span class="eyebrow">MAKE YOURSELF AT HOME</span><button id="help-close" class="text-btn" aria-label="Close help">✕</button></div><h2 id="help-title">Your space to explore.</h2><p>Click <b>Step inside</b> to walk freely. Your mouse controls where you look; press Esc to pause.</p><dl><dt>W A S D / arrows</dt><dd>Move around</dd><dt>Shift</dt><dd>Walk faster</dd><dt>Q / E</dt><dd>Lower / raise eye level</dd><dt>/ · G · J · T · X</dt><dd>Search · guide · glide · auto-walk · end route</dd><dt>R · F · I</dt><dd>Reset · fullscreen · stats</dd><dt>On a phone</dt><dd>Drag to look, arrows to move</dd></dl><p class="help-note">Highlights jump between saved viewpoints. Search (press /) or click a label to pick a place, then Guide me there draws the shortest walkable route around furniture. Movement is limited to the mapped floor.</p><p class="help-note">Your own model? Use the folder button or drop a .spz, .ply or .sog file. Files stay on your device.</p><label class="quality-label" for="quality">Display quality<select id="quality"><option value="1">Performance</option><option value="1.5" selected>Balanced</option><option value="2">High detail</option></select></label></dialog>
+    <dialog id="help-dialog" class="help-dialog glass" aria-labelledby="help-title"><div class="help-heading"><span class="eyebrow">MAKE YOURSELF AT HOME</span><button id="help-close" class="text-btn" aria-label="Close help">✕</button></div><h2 id="help-title">Your space to explore.</h2><p>Click <b>Step inside</b> to walk freely. Your mouse controls where you look; press Esc to pause.</p><dl><dt>W A S D / arrows</dt><dd>Move around</dd><dt>Shift</dt><dd>Walk faster</dd><dt>Q / E</dt><dd>Lower / raise eye level</dd><dt>/ · G · J · T · X</dt><dd>Search · guide · glide · auto-walk · end route</dd><dt>R · F · I</dt><dd>Reset · fullscreen · stats</dd><dt>On a phone</dt><dd>Drag to look, arrows to move</dd></dl><p class="help-note">Highlights jump between saved viewpoints. Search (press /) or click a label to pick a place, then Guide me there draws the shortest walkable route around furniture. Movement is limited to the mapped floor.</p><p class="help-note">Your own model? Use the folder button or drop a .spz, .ply or .sog file. Files stay on your device.</p><label class="quality-label" for="quality">Display quality<select id="quality"><option value="1">Performance</option><option value="1.5" selected>Balanced</option><option value="2">High detail</option></select></label></dialog>
 
     <div id="crosshair" class="crosshair" aria-hidden="true"></div>
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="toast" class="toast glass" role="status" aria-live="polite"></div>
 
     <!-- Calibration panel: open with ?calibrate -->
     <aside id="calib" class="calib" hidden aria-label="Model calibration">

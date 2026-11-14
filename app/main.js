@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
 import { DEFAULTS, constrainMove, nearestInside, percentileSorted, validateManifest } from "./manifest.js";
 import { createGuide } from "./guide.js";
+import { initPointerFx } from "./fx.js";
 
 const params = new URLSearchParams(location.search);
 const CALIBRATE = params.has("calibrate");
@@ -20,6 +21,7 @@ const STALL_TIMEOUT_MS = 30000; // abort a download that receives no bytes for t
 const STATS_MAX_SAMPLES = 200000; // splat centres sampled for floor/bounds estimates
 const TOUCH_ONLY = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches;
 document.body.classList.toggle("touch-device", TOUCH_ONLY);
+initPointerFx();
 
 // ---------- DOM ----------
 const $ = (id) => document.getElementById(id);
@@ -238,8 +240,8 @@ async function openLocalFile(file) {
   state.loaded = false;
   setMode("loading");
   showOverlay();
-  ui.title.textContent = "Walk through the room";
-  ui.start.textContent = "Start walkthrough";
+  ui.title.innerHTML = "Your own model,<br/><em>ready to explore.</em>";
+  ui.start.innerHTML = 'Start walkthrough <span aria-hidden="true">↗</span>';
   ui.start.disabled = true;
   ui.error.hidden = true;
   setLoading(`Reading ${file.name}…`, null);
@@ -487,8 +489,9 @@ function showOverlay(paused = false) {
   ui.overlay.classList.remove("hidden");
   ui.overlay.removeAttribute("aria-hidden");
   if (state.loaded) {
-    ui.title.textContent = paused ? "Take your time. The room can wait." : "Some spaces deserve a closer look.";
-    ui.start.textContent = paused ? "Continue exploring ↗" : "Step inside ↗";
+    // Fixed strings only: the highlighted phrase is markup, never user data.
+    ui.title.innerHTML = paused ? "Take your time.<br/><em>The room can wait.</em>" : "Some spaces deserve<br/>a <em>closer look.</em>";
+    ui.start.innerHTML = `${paused ? "Continue exploring" : "Step inside"} <span aria-hidden="true">↗</span>`;
     ui.start.focus({ preventScroll: true });
   }
 }

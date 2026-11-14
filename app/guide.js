@@ -46,9 +46,12 @@ export function createGuide({ THREE, scene, camera, canvas, state, toast, applyL
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   // ---------- 3D route ribbon and destination marker ----------
+  // Same highlight colour as the interface (--hl in style.css), so the route reads as "go here".
+  const highlight = getComputedStyle(document.documentElement).getPropertyValue("--hl").trim() || "#ffc24d";
+  const gemColour = new THREE.Color(highlight).lerp(new THREE.Color("#ffffff"), 0.45);
   const routeMaterial = new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color("#ffd98a") } },
+    uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color(highlight) } },
     vertexShader: "attribute vec2 route; varying vec2 vRoute; void main(){ vRoute = route; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
     fragmentShader: `uniform float uTime; uniform vec3 uColor; varying vec2 vRoute;
       void main(){
@@ -63,18 +66,18 @@ export function createGuide({ THREE, scene, camera, canvas, state, toast, applyL
   routeMesh.renderOrder = 900; routeMesh.frustumCulled = false; routeMesh.visible = false;
   const goalRing = new THREE.Mesh(
     new THREE.RingGeometry(0.07, 0.1, 40),
-    new THREE.MeshBasicMaterial({ color: "#ffd98a", transparent: true, opacity: 0.9, depthTest: false, side: THREE.DoubleSide }),
+    new THREE.MeshBasicMaterial({ color: highlight, transparent: true, opacity: 0.9, depthTest: false, side: THREE.DoubleSide }),
   );
   goalRing.rotation.x = -Math.PI / 2; goalRing.renderOrder = 901; goalRing.visible = false;
   const goalGem = new THREE.Mesh(
     new THREE.OctahedronGeometry(0.045),
-    new THREE.MeshBasicMaterial({ color: "#ffe9b8", transparent: true, opacity: 0.95, depthTest: false }),
+    new THREE.MeshBasicMaterial({ color: gemColour, transparent: true, opacity: 0.95, depthTest: false }),
   );
   goalGem.renderOrder = 902; goalGem.visible = false;
   // Light beam from the floor goal up to the gem, so the destination is visible across the room.
   const beam = new THREE.Mesh(
     new THREE.CylinderGeometry(0.008, 0.008, 1, 8, 1, true),
-    new THREE.MeshBasicMaterial({ color: "#ffd98a", transparent: true, opacity: 0.55, depthTest: false }),
+    new THREE.MeshBasicMaterial({ color: highlight, transparent: true, opacity: 0.55, depthTest: false }),
   );
   beam.renderOrder = 900; beam.visible = false;
   goalGem.userData.beam = beam;
