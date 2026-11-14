@@ -60,3 +60,20 @@ npm ci; npm run build; npm run preview     # http://localhost:4173
 | Production build served from `dist/` | Loads with no console errors | Pass |
 | Real pointer lock, `Esc` release and resume, on a normal desktop browser | Overlay shows "Paused" and resume works | **To verify on the deployed URL** (the test pane blocks pointer lock) |
 | FPS on a real model | ≥ 30 FPS on a typical laptop GPU | **To measure** after reconstruction |
+
+### T4: Round 2 navigation (room2, local dev server)
+
+```powershell
+npm run dev     # http://localhost:5173 (not ?calibrate: calibration mode uses the outline, not the grid)
+```
+
+| Check | Expected result | Result 2026-11-14 (local, Chromium pane) |
+|---|---|---|
+| Guide data loads | Console: `guide: 9 POIs, nav grid 77x73`; no errors | Pass |
+| Search `wardrobe`, Enter | Banner "Wardrobe 1.4 m"; view turns until the Wardrobe label is at screen centre | Pass (label centre 640,360 in a 1280x720 view) |
+| Search `exit` | Door is the only result (matched through keywords) | Pass |
+| `J` glide to the Wardrobe | Eased motion along the route, every sampled position on the grid, then "You have arrived: Wardrobe" | Pass (13 positions, 0 off the grid) |
+| `T` auto-walk to the Door | Steady walk along the route, then "You have arrived: Door"; banner hides | Pass (18 positions, 0 off the grid) |
+| Walk into furniture (`W`, `D`, `S`, `A` held) | Movement stops or slides; position never leaves the walkable grid | Pass (933 samples, 0 off the grid) |
+| Real pointer lock: crosshair aim label, click to select | Aim label "<name> · click for details" | **To verify on the deployed URL** (the test pane blocks pointer lock) |
+| FPS with route ribbon and labels | No visible drop compared with plain walking | **To measure** on a desktop browser |
