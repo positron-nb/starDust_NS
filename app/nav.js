@@ -1,0 +1,310 @@
+// Floor navigation: occupancy grid, A* path planning, path smoothing and walking collision.
+// The grid comes from scripts/build_navgrid.py (walkable floor cells in viewer world x/z).
+// Free of three.js/DOM imports so it can be unit-tested with `node --test`.
+
+const SQRT2 = Math.SQRT2;
+
+/** Decode the JSON written by build_navgrid.py into typed arrays and compute wall clearance. */
+export function decodeNavGrid(json) {
+  if (!json || json.encoding !== "bits-msb-rowmajor-base64") throw new Error("unsupported nav grid encoding");
+  const { cols, rows, cell } = json;
+  if (!(cols > 0 && rows > 0 && cell > 0)) throw new Error("invalid nav grid size");
+  const bytes = typeof atob === "function"
+    ? Uint8Array.from(atob(json.data), (c) => c.charCodeAt(0))
+    : Uint8Array.from(Buffer.from(json.data, "base64"));
+  const walk = new Uint8Array(cols * rows);
+  for (let i = 0; i < walk.length; i++) walk[i] = (bytes[i >> 3] >> (7 - (i & 7))) & 1;
+  return makeGrid({ cols, rows, cell, ox: json.origin[0], oz: json.origin[1], walk });
+}
+
+/** Build a grid object from a walk mask (also used by tests). */
+export function makeGrid({ cols, rows, cell, ox, oz, walk }) {
+  const grid = { cols, rows, cell, ox, oz, walk, clear: null };
+  grid.clear = clearanceMap(grid);
+  return grid;
+}
+
+// Distance (world units) from each walkable cell centre to the nearest blocked cell,
+// by a two-pass chamfer transform. Cells outside the grid count as blocked.
+function clearanceMap({ cols, rows, cell, walk }) {
+  const d = new Float32Array(cols * rows);
+  const at = (c, r) => (c < 0 || r < 0 || c >= cols || r >= rows ? 0 : d[r * cols + c]);
+  for (let i = 0; i < d.length; i++) d[i] = walk[i] ? Infinity : 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const i = r * cols + c;
+      if (!walk[i]) continue;
+      d[i] = Math.min(d[i], at(c - 1, r) + 1, at(c, r - 1) + 1, at(c - 1, r - 1) + SQRT2, at(c + 1, r - 1) + SQRT2);
+    }
+  }
+  for (let r = rows - 1; r >= 0; r--) {
+    for (let c = cols - 1; c >= 0; c--) {
+      const i = r * cols + c;
+      if (!walk[i]) continue;
+      d[i] = Math.min(d[i], at(c + 1, r) + 1, at(c, r + 1) + 1, at(c + 1, r + 1) + SQRT2, at(c - 1, r + 1) + SQRT2);
+    }
+  }
+  // A blocked neighbour's centre is one cell away, but its edge is half a cell away.
+  for (let i = 0; i < d.length; i++) d[i] = walk[i] ? (d[i] - 0.5) * cell : 0;
+  return d;
+}
+
+export const cellOf = (g, x, z) => [Math.floor((x - g.ox) / g.cell), Math.floor((z - g.oz) / g.cell)];
+export const centerOf = (g, c, r) => [g.ox + (c + 0.5) * g.cell, g.oz + (r + 0.5) * g.cell];
+const inGrid = (g, c, r) => c >= 0 && r >= 0 && c < g.cols && r < g.rows;
+
+/** True if a body of `radius` can stand at world point (x, z). */
+export function walkableAt(g, x, z, radius = 0) {
+  const [c, r] = cellOf(g, x, z);
+  if (!inGrid(g, c, r)) return false;
+  const i = r * g.cols + c;
+  return g.walk[i] === 1 && g.clear[i] >= radius;
+}
+
+/** Distance from (x, z) to the nearest obstacle (world units); -1 off the walkable floor. */
+export function clearanceAt(g, x, z) {
+  const [c, r] = cellOf(g, x, z);
+  if (!inGrid(g, c, r) || g.walk[r * g.cols + c] !== 1) return -1;
+  return g.clear[r * g.cols + c];
+}
+
+/** Centre of the passable cell nearest to (x, z), or null if the grid has none. */
+export function nearestWalkable(g, x, z, radius = 0) {
+  if (walkableAt(g, x, z, radius)) return [x, z];
+  let best = null, bestD = Infinity;
+  for (let r = 0; r < g.rows; r++) {
+    for (let c = 0; c < g.cols; c++) {
+      const i = r * g.cols + c;
+      if (!g.walk[i] || g.clear[i] < radius) continue;
+      const [cx, cz] = centerOf(g, c, r);
+      const d = (cx - x) ** 2 + (cz - z) ** 2;
+      if (d < bestD) { bestD = d; best = [cx, cz]; }
+    }
+  }
+  return best;
+}
+
+/** True if the straight segment a→b stays on passable cells (sampled every quarter cell). */
+export function lineOfSight(g, a, b, radius = 0) {
+  const dx = b[0] - a[0], dz = b[1] - a[1];
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (g.cell * 0.25)));
+  for (let s = 0; s <= steps; s++) {
+    const t = s / steps;
+    if (!walkableAt(g, a[0] + dx * t, a[1] + dz * t, radius)) return false;
+  }
+  return true;
+}
+
+class MinHeap {
+  constructor() { this.keys = []; this.vals = []; }
+  get size() { return this.keys.length; }
+  push(key, val) {
+    const k = this.keys, v = this.vals;
+    let i = k.length;
+    k.push(key); v.push(val);
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (k[p] <= k[i]) break;
+      [k[p], k[i]] = [k[i], k[p]]; [v[p], v[i]] = [v[i], v[p]];
+      i = p;
+    }
+  }
+  pop() {
+    const k = this.keys, v = this.vals;
+    const top = v[0];
+    const lastK = k.pop(), lastV = v.pop();
+    if (k.length) {
+      k[0] = lastK; v[0] = lastV;
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1, r = l + 1;
+        let m = i;
+        if (l < k.length && k[l] < k[m]) m = l;
+        if (r < k.length && k[r] < k[m]) m = r;
+        if (m === i) break;
+        [k[m], k[i]] = [k[i], k[m]]; [v[m], v[i]] = [v[i], v[m]];
+        i = m;
+      }
+    }
+    return top;
+  }
+}
+
+const NEIGHBOURS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, SQRT2], [1, -1, SQRT2], [-1, 1, SQRT2], [-1, -1, SQRT2]];
+
+/**
+ * A* over the grid from world point `from` to `to` (both [x, z]).
+ * - 8-connected; a diagonal step is allowed only if both adjacent orthogonal cells are passable,
+ *   so the path never cuts a corner of an obstacle.
+ * - Cells closer to obstacles than `comfort` cost more, which keeps the route mid-corridor.
+ * - Start and goal snap to the nearest passable cell.
+ * Returns { points, length, snappedGoal, goalOffset } or null when no route exists.
+ */
+export function findPath(g, from, to, { radius = 0.1, comfort = 0.22, wallPenalty = 2.5, smooth = true } = {}) {
+  const start = nearestWalkable(g, from[0], from[1], radius);
+  const goal = nearestWalkable(g, to[0], to[1], radius);
+  if (!start || !goal) return null;
+  const [sc, sr] = cellOf(g, start[0], start[1]);
+  const [gc, gr] = cellOf(g, goal[0], goal[1]);
+  const { cols, rows, cell, walk, clear } = g;
+  const pass = (c, r) => inGrid(g, c, r) && walk[r * cols + c] === 1 && clear[r * cols + c] >= radius;
+  const startI = sr * cols + sc, goalI = gr * cols + gc;
+  const gScore = new Float32Array(cols * rows).fill(Infinity);
+  const parent = new Int32Array(cols * rows).fill(-1);
+  const closed = new Uint8Array(cols * rows);
+  const h = (c, r) => {  // octile distance: admissible for 8-connected movement
+    const dc = Math.abs(c - gc), dr = Math.abs(r - gr);
+    return (Math.max(dc, dr) + (SQRT2 - 1) * Math.min(dc, dr)) * cell;
+  };
+  const open = new MinHeap();
+  gScore[startI] = 0;
+  open.push(h(sc, sr), startI);
+  let found = false;
+  while (open.size) {
+    const cur = open.pop();
+    if (closed[cur]) continue;
+    closed[cur] = 1;
+    if (cur === goalI) { found = true; break; }
+    const cc = cur % cols, cr = (cur - cc) / cols;
+    for (const [dc, dr, w] of NEIGHBOURS) {
+      const nc = cc + dc, nr = cr + dr;
+      if (!pass(nc, nr)) continue;
+      if (dc !== 0 && dr !== 0 && (!pass(cc + dc, cr) || !pass(cc, cr + dr))) continue;
+      const ni = nr * cols + nc;
+      if (closed[ni]) continue;
+      const near = Math.max(0, (comfort - clear[ni]) / comfort);
+      const cost = gScore[cur] + w * cell * (1 + wallPenalty * near);
+      if (cost < gScore[ni]) {
+        gScore[ni] = cost;
+        parent[ni] = cur;
+        open.push(cost + h(nc, nr), ni);
+      }
+    }
+  }
+  // If the goal cell is cut off (for example a pocket too narrow for the body), stop at the
+  // reachable cell closest to the requested point instead of failing.
+  let endI = goalI;
+  if (!found) {
+    let bestD = Infinity;
+    for (let i = 0; i < closed.length; i++) {
+      if (!closed[i]) continue;
+      const [cx, cz] = centerOf(g, i % cols, (i - (i % cols)) / cols);
+      const d = (cx - to[0]) ** 2 + (cz - to[1]) ** 2;
+      if (d < bestD) { bestD = d; endI = i; }
+    }
+  }
+  const cells = [];
+  for (let i = endI; i !== -1; i = parent[i]) cells.push(i);
+  cells.reverse();
+  let points = cells.map((i) => centerOf(g, i % cols, (i - (i % cols)) / cols));
+  const end = found ? goal : points[points.length - 1];
+  points[0] = start;
+  points[points.length - 1] = end;
+  if (smooth) points = smoothPath(g, points, radius);
+  return {
+    points,
+    length: pathLength(points),
+    reached: found,
+    snappedGoal: end,
+    goalOffset: Math.hypot(end[0] - to[0], end[1] - to[1]),
+  };
+}
+
+/**
+ * Route for a visitor: plan with the full body clearance first and relax it only when that
+ * cannot arrive (a gap narrower than the comfort margin, or a start squeezed against furniture).
+ * Every candidate stays on walkable floor cells; radius 0 is still collision-free, just tighter.
+ * Returns the findPath result plus the `radius` that produced it.
+ */
+export function planRoute(g, from, to, { radii = [0.06, 0.03, 0], ...options } = {}) {
+  let best = null;
+  for (const radius of radii) {
+    const result = findPath(g, from, to, { ...options, radius });
+    if (!result) continue;
+    result.radius = radius;
+    if (result.reached) return result;
+    if (!best || result.goalOffset < best.goalOffset) best = result;
+  }
+  return best;
+}
+
+/** String-pulling: drop intermediate points whenever a direct, collision-free shortcut exists. */
+export function smoothPath(g, points, radius = 0) {
+  if (points.length <= 2) return points.slice();
+  const out = [points[0]];
+  let anchor = 0;
+  while (anchor < points.length - 1) {
+    let next = points.length - 1;
+    while (next > anchor + 1 && !lineOfSight(g, points[anchor], points[next], radius)) next--;
+    out.push(points[next]);
+    anchor = next;
+  }
+  return out;
+}
+
+export function pathLength(points) {
+  let total = 0;
+  for (let i = 1; i < points.length; i++) total += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+  return total;
+}
+
+/** Point at distance `d` along a polyline, with the heading (radians, viewer yaw) of that segment. */
+export function pointAlong(points, d) {
+  let left = Math.max(0, d);
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1], b = points[i];
+    const seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (left <= seg || i === points.length - 1) {
+      const t = seg > 0 ? Math.min(1, left / seg) : 1;
+      return { point: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], yaw: Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])) };
+    }
+    left -= seg;
+  }
+  return { point: points[points.length - 1], yaw: 0 };
+}
+
+/**
+ * Collision for free walking: resolve a move from `from` to `to` against the grid.
+ * Tries the full move, then each axis alone (sliding along obstacles), else stays put.
+ * In a spot tighter than `radius` (for example where a route ended beside furniture) the
+ * clearance of that spot is used instead, so the visitor walks out smoothly but never into a
+ * tighter gap. A body that is somehow off the floor is moved to the nearest passable cell.
+ */
+export function constrainToGrid(g, from, to, radius = 0.1) {
+  const here = clearanceAt(g, from[0], from[1]);
+  if (here < 0) return nearestWalkable(g, from[0], from[1], radius) || nearestWalkable(g, from[0], from[1], 0) || from;
+  const r = Math.min(radius, here);
+  if (lineOfSight(g, from, to, r)) return to;
+  const xOnly = [to[0], from[1]];
+  if (lineOfSight(g, from, xOnly, r)) return xOnly;
+  const zOnly = [from[0], to[1]];
+  if (lineOfSight(g, from, zOnly, r)) return zOnly;
+  return from;
+}
+
+/** Rank POIs against a text query (name, category, keywords). Empty query returns all. */
+export function searchPois(pois, query) {
+  const q = query.trim().toLowerCase();
+  if (!q) return pois.slice();
+  const terms = q.split(/\s+/);
+  const scored = [];
+  for (const poi of pois) {
+    const name = poi.name.toLowerCase();
+    const fields = [name, (poi.category || "").toLowerCase(), ...(poi.keywords || []).map((k) => k.toLowerCase())];
+    let score = 0;
+    for (const term of terms) {
+      let best = 0;
+      fields.forEach((field, index) => {
+        const weight = index === 0 ? 3 : 1;
+        if (field === term) best = Math.max(best, 5 * weight);
+        else if (field.startsWith(term) || field.split(/[\s/-]+/).some((w) => w.startsWith(term))) best = Math.max(best, 3 * weight);
+        else if (field.includes(term)) best = Math.max(best, 1.5 * weight);
+      });
+      if (best === 0) { score = 0; break; }  // every term must match something
+      score += best;
+    }
+    if (score > 0) scored.push({ poi, score });
+  }
+  scored.sort((a, b) => b.score - a.score || a.poi.name.localeCompare(b.poi.name));
+  return scored.map((s) => s.poi);
+}

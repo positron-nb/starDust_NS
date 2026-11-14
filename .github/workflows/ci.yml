@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, round2]
   pull_request:
 
 jobs:
@@ -23,12 +23,16 @@ jobs:
         run: npm test
       - name: Production build
         run: npm run build
-      - name: Built site contains the published manifest and its model
+      - name: Built site contains the published manifest, its model and navigation files
         run: |
           test -f dist/index.html
           test -f dist/models/manifest.json
           model=$(python -c "import json;print(json.load(open('dist/models/manifest.json'))['file'])")
           test -s "dist/$model"
+          for key in nav pois; do
+            file=$(python -c "import json;print(json.load(open('dist/models/manifest.json')).get('$key') or '')")
+            if [ -n "$file" ]; then test -s "dist/$file"; fi
+          done
       - name: Shell pipeline syntax
         run: bash -n scripts/run_reconstruction.sh
       - name: Shell pipeline runs the frames stage and reaches COLMAP

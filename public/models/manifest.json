@@ -100,5 +100,7 @@
     ]
   ],
   "background": "#07080b",
-  "calibrated": true
+  "calibrated": true,
+  "nav": "models/room2.nav.json",
+  "pois": "models/room2.pois.json"
 }

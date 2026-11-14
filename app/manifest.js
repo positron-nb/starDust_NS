@@ -16,6 +16,8 @@ export const DEFAULTS = Object.freeze({
   walkPolygon: null, // [[x, z], ...] floor outline (>= 3 points); overrides bounds when set
   background: "#07080b",
   calibrated: false,
+  nav: null, // walkable-floor grid from scripts/build_navgrid.py, e.g. "models/room.nav.json"
+  pois: null, // points of interest, e.g. "models/room.pois.json"
 });
 
 const PROVENANCE = ["reconstruction", "synthetic", "unknown"];
@@ -69,6 +71,9 @@ export function validateManifest(raw) {
     err("background", 'must be a hex colour such as "#07080b"');
   }
   if (typeof m.calibrated !== "boolean") err("calibrated", "must be true or false");
+  for (const field of ["nav", "pois"]) {
+    if (m[field] !== null && (typeof m[field] !== "string" || !/\.json(\?.*)?$/i.test(m[field]))) err(field, "must be null or a path to a .json file");
+  }
   if (errors.length === 0) {
     const inside = m.walkPolygon ? pointInPolygon(m.start.position, m.walkPolygon)
       : !m.bounds || insideBounds(m.start.position, m.bounds);

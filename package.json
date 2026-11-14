@@ -2,7 +2,7 @@
   "name": "namma-space",
   "version": "0.1.0",
   "private": true,
-  "description": "Smartphone capture to photorealistic Gaussian-splat walkthrough in the browser (Techfest 2026-27 Namma Space, Round 1).",
+  "description": "StarDust: smartphone capture to a photorealistic Gaussian-splat room in the browser, with POI search and obstacle-aware navigation.",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -10,7 +10,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "npm run test:js && npm run test:py",
-    "test:js": "node --test test/js/manifest.test.mjs",
+    "test:js": "node --test test/js/manifest.test.mjs test/js/nav.test.mjs",
     "test:py": "python -m unittest discover -s test/py -v",
     "convert": "splat-transform"
   },

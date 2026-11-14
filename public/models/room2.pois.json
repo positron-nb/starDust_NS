@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "note": "Anchors are viewer world coordinates [x, y, z] of each object, located by casting rays from labelled screenshots into the splat centres. Navigation ends at the walkable floor point nearest to the anchor.",
+  "pois": [
+    {
+      "id": "window",
+      "name": "Window",
+      "category": "Feature",
+      "icon": "☀",
+      "description": "Three-panel window with a grille, looking out over the grounds.",
+      "keywords": [
+        "light",
+        "view",
+        "outside",
+        "glass",
+        "grille"
+      ],
+      "anchor": [
+        -1.03,
+        0.17,
+        -1.11
+      ],
+      "radius": 0.5
+    },
+    {
+      "id": "window-desk",
+      "name": "Window desk",
+      "category": "Workspace",
+      "icon": "▤",
+      "description": "Desk under the window with table fans, bottles and everyday items.",
+      "keywords": [
+        "table",
+        "fan",
+        "bottle",
+        "utensils",
+        "desk"
+      ],
+      "anchor": [
+        -0.92,
+        -0.45,
+        -0.85
+      ],
+      "radius": 0.4
+    },
+    {
+      "id": "bed-green",
+      "name": "Bed (green sheet)",
+      "category": "Sleeping",
+      "icon": "▬",
+      "description": "Single bed with a green leaf-print sheet along the left wall.",
+      "keywords": [
+        "bed",
+        "sleep",
+        "mattress",
+        "green",
+        "laptop"
+      ],
+      "anchor": [
+        -1.15,
+        -0.72,
+        0.05
+      ],
+      "radius": 0.5
+    },
+    {
+      "id": "bed-grey",
+      "name": "Bed (grey quilt)",
+      "category": "Sleeping",
+      "icon": "▬",
+      "description": "Second bed with a grey floral quilt beside the study desk.",
+      "keywords": [
+        "bed",
+        "sleep",
+        "mattress",
+        "grey",
+        "quilt",
+        "blanket"
+      ],
+      "anchor": [
+        0.1,
+        -0.66,
+        -1.25
+      ],
+      "radius": 0.5
+    },
+    {
+      "id": "study-desk",
+      "name": "Study desk",
+      "category": "Workspace",
+      "icon": "⌨",
+      "description": "Work desk with a laptop stand, mouse, laptop sleeve and a chair.",
+      "keywords": [
+        "laptop",
+        "table",
+        "work",
+        "mouse",
+        "chair",
+        "desk",
+        "study",
+        "stand"
+      ],
+      "anchor": [
+        0.97,
+        -0.48,
+        -0.35
+      ],
+      "radius": 0.4
+    },
+    {
+      "id": "door",
+      "name": "Door",
+      "category": "Entrance",
+      "icon": "⇥",
+      "description": "Wooden entrance door with a latch, padlock and a small purple mirror.",
+      "keywords": [
+        "exit",
+        "entrance",
+        "entry",
+        "way out",
+        "mirror",
+        "lock",
+        "latch"
+      ],
+      "anchor": [
+        0.05,
+        -0.15,
+        1.0
+      ],
+      "radius": 0.45
+    },
+    {
+      "id": "wardrobe",
+      "name": "Wardrobe",
+      "category": "Storage",
+      "icon": "▥",
+      "description": "Wooden wardrobe next to the door.",
+      "keywords": [
+        "cupboard",
+        "almirah",
+        "closet",
+        "storage",
+        "clothes"
+      ],
+      "anchor": [
+        0.92,
+        -0.3,
+        0.92
+      ],
+      "radius": 0.45
+    },
+    {
+      "id": "clothes-wall",
+      "name": "Clothes line",
+      "category": "Storage",
+      "icon": "⌇",
+      "description": "Hooks and a clothes line with shirts, jeans and towels.",
+      "keywords": [
+        "hanger",
+        "shirts",
+        "jeans",
+        "towel",
+        "hooks",
+        "clothes",
+        "line",
+        "laundry"
+      ],
+      "anchor": [
+        -1.0,
+        0.29,
+        0.71
+      ],
+      "radius": 0.5
+    },
+    {
+      "id": "jacket-hooks",
+      "name": "Jacket hooks",
+      "category": "Storage",
+      "icon": "⌇",
+      "description": "Wall hooks with jackets and hoodies above the study desk.",
+      "keywords": [
+        "jacket",
+        "hoodie",
+        "coat",
+        "hooks",
+        "clothes"
+      ],
+      "anchor": [
+        0.85,
+        0.15,
+        -0.85
+      ],
+      "radius": 0.45
+    }
+  ]
+}

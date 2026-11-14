@@ -66,8 +66,26 @@
           <div class="visual-note"><span><i></i> 3D Gaussian Splatting</span><span>Room 02 · Indoor</span></div>
         </div>
       </div>
-      <footer class="intro-footer"><span>BUILT BY StarDust</span><span>NAMMA SPACE · TECHFEST IIT BOMBAY 2026–27</span><a href="https://github.com/positron-nb/starDust_NS" target="_blank" rel="noreferrer">Behind the scenes ↗</a></footer>
+      <footer class="intro-footer"><span>BUILT BY StarDust</span><span>PHONE VIDEO → 3D GAUSSIAN SPLATS</span><a href="https://github.com/positron-nb/starDust_NS" target="_blank" rel="noreferrer">Behind the scenes ↗</a></footer>
     </section>
+
+    <!-- Round 2 guide: POI labels, search, POI card, active route -->
+    <div id="poi-layer" class="poi-layer" hidden></div>
+    <div id="search" class="search" role="search">
+      <label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input id="search-input" type="search" placeholder="Search this room: desk, bed, door…" autocomplete="off" spellcheck="false" aria-label="Search places in this room" aria-controls="search-results" /><kbd>/</kbd></label>
+      <ul id="search-results" class="search-results" role="listbox" aria-label="Places"></ul>
+    </div>
+    <aside id="poi-card" class="poi-card" hidden aria-live="polite">
+      <button id="poi-close" class="text-btn poi-close" type="button" aria-label="Close place details">✕</button>
+      <div class="poi-head"><span id="poi-icon" class="poi-icon" aria-hidden="true"></span><div><span id="poi-category" class="eyebrow"></span><h2 id="poi-name"></h2></div></div>
+      <p id="poi-description"></p>
+      <p id="poi-route" class="poi-route mono"></p>
+      <div class="row"><button id="poi-guide" class="btn primary" type="button">Guide me there</button><button id="poi-jump" class="btn ghost" type="button">Glide there</button></div>
+      <p class="poi-keys"><kbd>G</kbd> guide <kbd>J</kbd> glide <kbd>/</kbd> search</p>
+    </aside>
+    <div id="nav-banner" class="nav-banner" hidden role="status"><span class="nav-arrow" aria-hidden="true">➤</span><div><span class="eyebrow">GUIDING YOU TO</span><b id="nav-text"></b><span id="nav-meta" class="mono"></span></div><button id="nav-auto" class="btn ghost" type="button" aria-pressed="false">▶ Walk me there</button><button id="nav-stop" class="btn ghost" type="button">End</button></div>
+    <div id="aim-label" class="aim-label" hidden></div>
 
     <!-- Floating controls -->
     <nav class="dock" aria-label="Viewer controls">
@@ -104,11 +122,11 @@
       <div id="view-list" class="view-list"></div>
       <p class="scene-note">Saved camera views · Select a view or step inside to roam freely.</p>
     </section>
-    <aside id="room-map" class="room-map" hidden aria-label="Room walk boundary and camera position"><div class="map-heading"><span>ROOM OUTLINE</span><span id="map-heading">N ↑</span></div><svg id="map-svg" viewBox="0 0 160 110" role="img" aria-label="Walk boundary with your current position"><path id="map-area"/><g id="map-camera"><path d="M0 -12 L-7 6 L0 3 L7 6Z"/></g></svg><span class="map-legend"><i></i> You are here</span></aside>
+    <aside id="room-map" class="room-map" hidden aria-label="Room walk boundary and camera position"><div class="map-heading"><span id="map-title">ROOM OUTLINE</span><span id="map-heading">N ↑</span></div><svg id="map-svg" viewBox="0 0 160 110" role="img" aria-label="Walk boundary with your current position"><path id="map-area"/><g id="map-floor"></g><polyline id="map-path" points=""/><circle id="map-goal" r="3.2" visibility="hidden"/><g id="map-pois"></g><g id="map-camera"><path d="M0 -12 L-7 6 L0 3 L7 6Z"/></g></svg><span class="map-legend"><i></i> You are here <i class="lg-poi"></i> Place <i class="lg-path"></i> Route</span></aside>
     <div id="walk-hint" class="walk-hint" hidden><kbd>W A S D</kbd> Move <span>·</span> Mouse to look <span>·</span> <kbd>Esc</kbd> Pause</div>
     <div id="view-caption" class="view-caption" hidden><span class="eyebrow">YOU'RE EXPLORING</span><h2 id="view-title"></h2><p id="view-description"></p><button id="btn-roam" class="btn primary" type="button">Walk from here ↗</button></div>
     <div id="touch-move" class="touch-move" hidden aria-label="Touch movement controls"><button data-move="KeyW" aria-label="Move forward">↑</button><button data-move="KeyA" aria-label="Move left">←</button><button data-move="KeyS" aria-label="Move backward">↓</button><button data-move="KeyD" aria-label="Move right">→</button></div>
-    <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title"><div class="help-heading"><span class="eyebrow">MAKE YOURSELF AT HOME</span><button id="help-close" class="text-btn" aria-label="Close help">✕</button></div><h2 id="help-title">Your space to explore.</h2><p>Click <b>Step inside</b> to walk freely. Your mouse controls where you look; press Esc to pause.</p><dl><dt>W A S D / arrows</dt><dd>Move around</dd><dt>Shift</dt><dd>Walk faster</dd><dt>Q / E</dt><dd>Lower / raise eye level</dd><dt>R · F · I</dt><dd>Reset · fullscreen · stats</dd><dt>On a phone</dt><dd>Drag to look, arrows to move</dd></dl><p class="help-note">Highlights jump between saved viewpoints. The outline is a movement boundary; furniture does not block movement.</p><p class="help-note">Your own model? Use the folder button or drop a .spz, .ply or .sog file. Files stay on your device.</p><label class="quality-label" for="quality">Display quality<select id="quality"><option value="1">Performance</option><option value="1.5" selected>Balanced</option><option value="2">High detail</option></select></label></dialog>
+    <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title"><div class="help-heading"><span class="eyebrow">MAKE YOURSELF AT HOME</span><button id="help-close" class="text-btn" aria-label="Close help">✕</button></div><h2 id="help-title">Your space to explore.</h2><p>Click <b>Step inside</b> to walk freely. Your mouse controls where you look; press Esc to pause.</p><dl><dt>W A S D / arrows</dt><dd>Move around</dd><dt>Shift</dt><dd>Walk faster</dd><dt>Q / E</dt><dd>Lower / raise eye level</dd><dt>/ · G · J · T · X</dt><dd>Search · guide · glide · auto-walk · end route</dd><dt>R · F · I</dt><dd>Reset · fullscreen · stats</dd><dt>On a phone</dt><dd>Drag to look, arrows to move</dd></dl><p class="help-note">Highlights jump between saved viewpoints. Search (press /) or click a label to pick a place, then Guide me there draws the shortest walkable route around furniture. Movement is limited to the mapped floor.</p><p class="help-note">Your own model? Use the folder button or drop a .spz, .ply or .sog file. Files stay on your device.</p><label class="quality-label" for="quality">Display quality<select id="quality"><option value="1">Performance</option><option value="1.5" selected>Balanced</option><option value="2">High detail</option></select></label></dialog>
 
     <div id="crosshair" class="crosshair" aria-hidden="true"></div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>

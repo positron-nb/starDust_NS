@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
 import { DEFAULTS, constrainMove, nearestInside, percentileSorted, validateManifest } from "./manifest.js";
 import { ROOM2_VIEWS } from "./viewpoints.js";
+import { createGuide } from "./guide.js";
 
 const params = new URLSearchParams(location.search);
 const CALIBRATE = params.has("calibrate");
@@ -75,6 +76,7 @@ scene.add(spark);
 const modelRoot = new THREE.Group();
 scene.add(modelRoot);
 let splatMesh = null;
+let guide = null; // Round 2: POIs, search and floor routes (created before boot)
 
 ui.canvas.addEventListener("webglcontextlost", (e) => {
   e.preventDefault();
@@ -170,6 +172,19 @@ function finishLoad() {
   configureExperience();
   ui.start.focus({ preventScroll: true });
   if (CALIBRATE) initCalibration();
+  loadGuide();
+}
+
+// Navigation data is optional and loads after the model, so a missing file never blocks viewing.
+async function loadGuide() {
+  const manifest = state.manifest;
+  await guide.load(manifest, location.href);
+  if (manifest !== state.manifest) return; // another model was opened meanwhile
+  setupRoomMap();
+  if (state.mode === "ready" && activeView < 0) resetCamera();
+  const wanted = params.get("poi");
+  guide.pendingPoi = wanted ? guide.byId(wanted) : null;
+  setMode(state.mode);
 }
 
 // ---------- Open a local model file (button or drag-and-drop; nothing leaves the browser) ----------
@@ -403,7 +418,7 @@ function resetCamera() {
   state.yaw = THREE.MathUtils.degToRad(start.yawDeg || 0);
   state.pitch = 0;
   // A start outside the walk area spawns at the nearest point inside it.
-  const [x, z] = nearestInside(start.position, state.area);
+  const [x, z] = guide.snap(nearestInside(start.position, state.area));
   camera.position.set(x, eyeY(), z);
   applyLook();
   if (state.mode === "inspect") setMode("ready");
@@ -425,6 +440,8 @@ function setMode(mode) {
   $("scene-browser").hidden = !hasRoomViews() || mode !== "inspect";
   $("room-map").hidden = !state.loaded || (mode !== "inspect" && !walking);
   document.body.dataset.mode = mode;
+  guide?.setVisible(state.loaded && (walking || mode === "inspect"));
+  if (walking && guide?.pendingPoi) { const poi = guide.pendingPoi; guide.pendingPoi = null; guide.navigateTo(poi); }
 }
 
 function showOverlay(paused = false) {
@@ -450,7 +467,7 @@ function hideOverlay() {
 function startWalk() {
   if (!state.loaded) return;
   stopHighlights();
-  const [x, z] = nearestInside([camera.position.x, camera.position.z], state.area);
+  const [x, z] = guide.snap(nearestInside([camera.position.x, camera.position.z], state.area));
   camera.position.x = x;
   camera.position.z = z;
   state.eyeOffset = THREE.MathUtils.clamp(camera.position.y - state.manifest.floorY - state.manifest.eyeHeight, ...EYE_OFFSET_RANGE);
@@ -592,6 +609,7 @@ function step(dt) {
     state.velocity.multiplyScalar(Math.exp(-dt * 12));
     return;
   }
+  if (guide.isAutoWalking()) { state.velocity.set(0, 0, 0); return; } // the guide is walking the route
   const k = state.keys;
   const m = state.manifest;
   forward.set(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
@@ -615,10 +633,11 @@ function step(dt) {
   } else {
     state.eyeOffset = THREE.MathUtils.clamp(state.eyeOffset + vertical * 0.8 * dt, ...EYE_OFFSET_RANGE);
     camera.position.y = eyeY();
-    // Soft navigation boundary (calibrated floor polygon, else a rectangle). This is NOT
-    // collision detection: it keeps the visitor inside the room outline, nothing more.
+    // With a floor grid (scripts/build_navgrid.py) movement collides with walls and furniture.
+    // Without one, the calibrated outline (or rectangle) only keeps the visitor inside the room.
     const area = state.draftPolygon ? null : state.area;
-    const [x, z] = constrainMove(from, [camera.position.x, camera.position.z], area);
+    const target = [camera.position.x, camera.position.z];
+    const [x, z] = (!CALIBRATE && guide.constrain(from, target)) || constrainMove(from, target, area);
     camera.position.x = x;
     camera.position.z = z;
   }
@@ -632,6 +651,7 @@ renderer.setAnimationLoop((now) => {
   const dt = Math.min(rawDt, 0.05);
   lastTime = now;
   step(dt);
+  guide.update(dt, now);
   renderer.render(scene, camera);
   fpsFrames++; fpsTime += rawDt; hudTime += rawDt;
   if (fpsTime >= 0.5) {
@@ -840,7 +860,8 @@ $("btn-roam").addEventListener("click", startWalk);
 $("btn-share").addEventListener("click", async () => {
   if (state.manifest.provenance === "local") return toast("Local files stay on your device and cannot be shared by link");
   const url = new URL(location.href);
-  for (const name of ["calibrate", "view"]) url.searchParams.delete(name);
+  for (const name of ["calibrate", "view", "poi"]) url.searchParams.delete(name);
+  if (guide.selected) url.searchParams.set("poi", guide.selected.id);
   if (hasRoomViews() && activeView >= 0) url.searchParams.set("view", activeView);
   try { await navigator.clipboard.writeText(url.href); toast("Space link copied. Invite someone in."); }
   catch { toast("Copy the page address from your browser to share this space"); }
@@ -869,14 +890,18 @@ for (const button of document.querySelectorAll("[data-move]")) {
 function setupRoomMap() {
   const m = state.manifest;
   const b = m.bounds;
-  const points = m.walkPolygon || (b ? [[b.min[0], b.min[1]], [b.max[0], b.min[1]], [b.max[0], b.max[1]], [b.min[0], b.max[1]]] : null);
-  if (!points?.length) { mapProject = null; return; }
+  const ext = guide.mapExtent(); // floor grid and POIs, when the model has them
+  const box = ext || b;
+  const points = (!ext && m.walkPolygon) || (box ? [[box.min[0], box.min[1]], [box.max[0], box.min[1]], [box.max[0], box.max[1]], [box.min[0], box.max[1]]] : null);
+  $("map-title").textContent = ext ? "FLOOR MAP" : "ROOM OUTLINE";
+  if (!points?.length) { mapProject = null; guide.setMapProjection(null, 1); return; }
   const xs = points.map(p => p[0]), zs = points.map(p => p[1]);
   const minX = Math.min(...xs), minZ = Math.min(...zs);
   const width = Math.max(...xs) - minX, depth = Math.max(...zs) - minZ;
   const scale = Math.min(130 / Math.max(width, 0.01), 80 / Math.max(depth, 0.01));
   const left = (160 - width * scale) / 2, top = (110 - depth * scale) / 2;
   mapProject = (x, z) => [left + (x - minX) * scale, top + (z - minZ) * scale];
+  guide.setMapProjection(mapProject, scale);
   $("map-area").setAttribute("d", points.map(([x, z], i) => `${i ? "L" : "M"}${mapProject(x, z).join(" ")}`).join(" ") + " Z");
   updateRoomMap();
 }
@@ -887,5 +912,10 @@ function updateRoomMap() {
   $("map-camera").setAttribute("transform", `translate(${x} ${z}) rotate(${-THREE.MathUtils.radToDeg(state.yaw)})`);
   $("map-heading").textContent = "↑";
 }
+
+guide = createGuide({
+  THREE, scene, camera, canvas: ui.canvas, state, toast, applyLook, eyeY,
+  isRoaming: () => state.mode === "walk" || state.mode === "drag",
+});
 
 boot();
