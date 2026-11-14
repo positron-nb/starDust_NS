@@ -4,13 +4,13 @@
 import * as THREE from "three";
 import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
 import { DEFAULTS, constrainMove, nearestInside, percentileSorted, validateManifest } from "./manifest.js";
-import { ROOM2_VIEWS } from "./viewpoints.js";
 import { createGuide } from "./guide.js";
 
 const params = new URLSearchParams(location.search);
 const CALIBRATE = params.has("calibrate");
-const MANIFEST_URL = params.get("manifest") || "models/manifest.json";
-const ROOM2_MODEL_FILES = new Set(["models/room2.spz", "models/room2-full-60k.spz"]);
+let MANIFEST_URL = params.get("manifest") || "models/manifest.json"; // or the chosen space's manifest
+let spaces = [];     // space library from models/spaces.json (optional)
+let spaceIndex = -1; // library entry on screen; -1 when opened with ?manifest or without a library
 let maxDpr = THREE.MathUtils.clamp(Number(params.get("dpr")) || 1.5, 0.5, 2);
 
 const LOOK_SENSITIVITY = 0.0022; // radians per pixel
@@ -50,6 +50,7 @@ const state = {
   dragging: false,
   download: null, // AbortController of the in-flight model download
 };
+let roomViews = []; // curated viewpoints from manifest.views (empty when the model has none)
 let activeView = -1;
 let highlightsTimer = null;
 let mapProject = null;
@@ -89,6 +90,12 @@ async function boot() {
   setLoading("Fetching scene manifest…", null);
   ui.error.hidden = true;
   ui.start.disabled = true;
+  if (!params.get("manifest")) {
+    spaces = await loadSpaces();
+    const wanted = params.get("space");
+    spaceIndex = spaces.length ? Math.max(0, spaces.findIndex((s) => s.id === wanted)) : -1;
+    if (spaceIndex >= 0) MANIFEST_URL = spaces[spaceIndex].manifest;
+  }
   try {
     const res = await fetch(MANIFEST_URL, { cache: "no-cache" });
     if (!res.ok) throw new LoadError(`Manifest ${MANIFEST_URL} returned HTTP ${res.status}.`);
@@ -106,6 +113,7 @@ async function boot() {
   } catch (err) {
     return fail("Scene manifest missing", err);
   }
+  roomViews = await loadViews(state.manifest);
   showModelInfo();
   applyTransform();
   resetCamera();
@@ -124,9 +132,37 @@ async function boot() {
   if (await decodeModel(bytes, state.manifest.file.split("/").pop(), t0)) finishLoad();
 }
 
+// The space library is optional: without it the viewer opens models/manifest.json as before.
+async function loadSpaces() {
+  try {
+    const res = await fetch("models/spaces.json", { cache: "no-cache" });
+    if (!res.ok || (res.headers.get("content-type") || "").includes("text/html")) return [];
+    return ((await res.json()).spaces || []).filter((s) => s && typeof s.id === "string" && typeof s.name === "string"
+      && typeof s.manifest === "string" && /\.json(\?.*)?$/i.test(s.manifest));
+  } catch (err) {
+    console.warn(`[stardust] space library unavailable: ${err.message}`);
+    return [];
+  }
+}
+
+// Curated viewpoints are optional: a missing or malformed file only hides the scene browser.
+async function loadViews(manifest) {
+  if (!manifest.views) return [];
+  try {
+    const res = await fetch(manifest.views, { cache: "no-cache" });
+    if (!res.ok || (res.headers.get("content-type") || "").includes("text/html")) throw new Error(`HTTP ${res.status}`);
+    const views = (await res.json()).views || [];
+    return views.filter((v) => typeof v.title === "string" && Array.isArray(v.position) && v.position.length === 3
+      && Array.isArray(v.matrix) && v.matrix.length === 16 && Number.isFinite(v.fov));
+  } catch (err) {
+    console.warn(`[stardust] viewpoints unavailable: ${err.message}`);
+    return [];
+  }
+}
+
 function showModelInfo() {
   const m = state.manifest;
-  ui.modelName.textContent = m.provenance === "reconstruction" && ROOM2_MODEL_FILES.has(m.file) ? "Room 02 · Full 60k reconstruction" : m.name;
+  ui.modelName.textContent = m.title || m.name;
   ui.provenance.hidden = false;
   const label = { reconstruction: "Real capture", synthetic: "Synthetic test scene", local: "Local file" };
   ui.provenance.textContent = label[m.provenance] ?? m.provenance;
@@ -772,7 +808,7 @@ function renderJson() { $("c-json").textContent = manifestJson(); }
 
 // ---------- Curated room views & experience controls ----------
 function hasRoomViews() {
-  return !CALIBRATE && state.manifest.provenance === "reconstruction" && ROOM2_MODEL_FILES.has(state.manifest.file);
+  return !CALIBRATE && roomViews.length > 0;
 }
 
 function configureExperience() {
@@ -780,13 +816,16 @@ function configureExperience() {
   $("btn-preview").disabled = !available;
   $("btn-views").disabled = !available;
   $("btn-preview").hidden = !available;
-  document.querySelector(".intro-visual").hidden = !available;
-  document.querySelector(".card").classList.toggle("single", !available);
+  // The panel also carries the ‹ › space switcher, so it stays whenever there is more than one space.
+  const showVisual = available || spaces.length > 1 || !!spaces[spaceIndex]?.cover;
+  document.querySelector(".intro-visual").hidden = !showVisual;
+  document.querySelector(".card").classList.toggle("single", !showVisual);
+  renderSpaceSwitch();
   document.querySelector(".experience-tags span").textContent = state.manifest.provenance === "reconstruction" ? "✦ Real-world capture" : state.manifest.provenance === "local" ? "✦ Your own model" : "✦ Synthetic test scene";
   const list = $("view-list");
   list.replaceChildren();
   if (available) {
-    ROOM2_VIEWS.forEach((view, index) => {
+    roomViews.forEach((view, index) => {
       const button = document.createElement("button");
       button.className = "view-card";
       button.type = "button";
@@ -801,14 +840,38 @@ function configureExperience() {
       list.append(button);
     });
     const requested = Number(params.get("view"));
-    applyView(Number.isInteger(requested) && requested >= 0 && requested < ROOM2_VIEWS.length ? requested : 0);
+    applyView(Number.isInteger(requested) && requested >= 0 && requested < roomViews.length ? requested : 0);
   }
   setupRoomMap();
 }
 
+// Landing panel: cover, label and ‹ › switcher of the space library.
+function renderSpaceSwitch() {
+  const space = spaces[spaceIndex];
+  const pad = (n) => String(n).padStart(2, "0");
+  $("space-prev").hidden = $("space-next").hidden = spaces.length < 2;
+  $("space-count").textContent = space ? `${pad(spaceIndex + 1)} / ${pad(spaces.length)}` : "01 / 01";
+  if (!space) return;
+  $("hero-preview").hidden = !space.cover;
+  if (space.cover) $("hero-preview").src = space.cover;
+  $("hero-preview").alt = `${space.name}: preview of the reconstruction`;
+  $("space-kind").textContent = space.kind || space.name;
+}
+
+function openSpace(step) {
+  const next = spaces[(spaceIndex + step + spaces.length) % spaces.length];
+  if (!next) return;
+  const url = new URL(location.href);
+  for (const name of ["manifest", "view", "poi", "calibrate"]) url.searchParams.delete(name);
+  url.searchParams.set("space", next.id);
+  location.href = url.href;
+}
+$("space-prev").addEventListener("click", () => openSpace(-1));
+$("space-next").addEventListener("click", () => openSpace(1));
+
 function applyView(index) {
   if (!hasRoomViews()) return;
-  const view = ROOM2_VIEWS[index];
+  const view = roomViews[index];
   if (!view) return;
   activeView = index;
   state.velocity.set(0, 0, 0);
@@ -850,7 +913,7 @@ $("btn-tour").addEventListener("click", () => {
   if (highlightsTimer) return stopHighlights();
   $("btn-tour").textContent = "Ⅱ Pause highlights";
   $("btn-tour").setAttribute("aria-pressed", "true");
-  highlightsTimer = setInterval(() => selectView((activeView + 1) % ROOM2_VIEWS.length), 6500);
+  highlightsTimer = setInterval(() => selectView((activeView + 1) % roomViews.length), 6500);
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopHighlights(); });
 $("btn-preview").addEventListener("click", () => selectView(Math.max(0, activeView)));

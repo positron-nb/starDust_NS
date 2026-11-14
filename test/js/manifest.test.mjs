@@ -18,6 +18,26 @@ test("published manifest is valid and its model file exists", () => {
   assert.ok(existsSync(join(root, "public", manifest.file)), `missing ${manifest.file}`);
 });
 
+test("space library: every space opens a valid manifest whose files all exist", () => {
+  const { spaces } = JSON.parse(readFileSync(join(root, "public/models/spaces.json"), "utf8"));
+  assert.ok(spaces.length >= 1, "at least one space");
+  assert.equal(new Set(spaces.map((s) => s.id)).size, spaces.length, "space ids are unique");
+  for (const space of spaces) {
+    assert.ok(space.id && space.name && space.manifest && space.cover, `${space.id}: id, name, manifest and cover are required`);
+    const { manifest, errors } = validateManifest(JSON.parse(readFileSync(join(root, "public", space.manifest), "utf8")));
+    assert.deepEqual(errors, [], `${space.id}: ${errors.join("; ")}`);
+    for (const file of [manifest.file, manifest.nav, manifest.pois, manifest.views, space.cover].filter(Boolean)) {
+      assert.ok(existsSync(join(root, "public", file)), `${space.id}: missing ${file}`);
+    }
+    if (manifest.views) {
+      for (const view of JSON.parse(readFileSync(join(root, "public", manifest.views), "utf8")).views) {
+        assert.ok(existsSync(join(root, "public", view.image)), `${space.id}: missing view image ${view.image}`);
+        assert.equal(view.matrix.length, 16, `${space.id}: view "${view.title}" needs a 4x4 matrix`);
+      }
+    }
+  }
+});
+
 test("minimal manifest gets defaults, including a deep-merged start", () => {
   const { manifest, errors } = validateManifest({ ...valid, start: { yawDeg: 30 } });
   assert.deepEqual(errors, []);
@@ -38,6 +58,8 @@ for (const [field, value, expect] of [
   ["walkPolygon", [[0, 0], [1, 1], [2, 2]], /non-zero area/],
   ["background", "red", /^background:/],
   ["start", { position: [0, "x"] }, /^start.position:/],
+  ["views", "models/room.views.txt", /^views:/],
+  ["title", "  ", /^title:/],
 ]) {
   test(`rejects invalid ${field}: ${JSON.stringify(value)}`, () => {
     const { manifest, errors } = validateManifest({ ...valid, [field]: value });

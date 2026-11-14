@@ -102,5 +102,7 @@
   "background": "#07080b",
   "calibrated": true,
   "nav": "models/room2.nav.json",
-  "pois": "models/room2.pois.json"
+  "pois": "models/room2.pois.json",
+  "views": "models/room2.views.json",
+  "title": "Room 02 \u00b7 Full 60k reconstruction"
 }

@@ -18,6 +18,8 @@ export const DEFAULTS = Object.freeze({
   calibrated: false,
   nav: null, // walkable-floor grid from scripts/build_navgrid.py, e.g. "models/room.nav.json"
   pois: null, // points of interest, e.g. "models/room.pois.json"
+  views: null, // curated viewpoints with preview images, e.g. "models/room.views.json"
+  title: null, // display name shown in the viewer, e.g. "Room 02 · Indoor"; falls back to `name`
 });
 
 const PROVENANCE = ["reconstruction", "synthetic", "unknown"];
@@ -71,9 +73,10 @@ export function validateManifest(raw) {
     err("background", 'must be a hex colour such as "#07080b"');
   }
   if (typeof m.calibrated !== "boolean") err("calibrated", "must be true or false");
-  for (const field of ["nav", "pois"]) {
+  for (const field of ["nav", "pois", "views"]) {
     if (m[field] !== null && (typeof m[field] !== "string" || !/\.json(\?.*)?$/i.test(m[field]))) err(field, "must be null or a path to a .json file");
   }
+  if (m.title !== null && (typeof m.title !== "string" || !m.title.trim())) err("title", "must be null or a non-empty string");
   if (errors.length === 0) {
     const inside = m.walkPolygon ? pointInPolygon(m.start.position, m.walkPolygon)
       : !m.bounds || insideBounds(m.start.position, m.bounds);

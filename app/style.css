@@ -317,3 +317,9 @@ body.has-nav #map-area { display:none; }
 body.has-guide:not(.landing) .top-actions .live-label { display:none; }
 @media (max-width:1000px) { .search { top:64px; } .nav-banner { top:116px; } .poi-card { top:auto;bottom:86px;right:12px;left:12px;width:auto; } }
 @media (prefers-reduced-motion: reduce) { .nav-arrow { animation:none; } }
+
+/* Space library switcher (landing panel) */
+.space-switch { display:inline-flex;align-items:center;gap:8px; }
+.space-switch button { width:22px;height:22px;display:grid;place-items:center;border-radius:50%;border:1px solid #e5ca9740;background:#ffffff08;color:var(--accent);font-size:13px;line-height:1;cursor:pointer; }
+.space-switch button:hover,.space-switch button:focus-visible { background:#ffffff18;outline:none;border-color:var(--accent); }
+.space-switch button[hidden] { display:none; }

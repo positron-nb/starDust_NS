@@ -114,6 +114,25 @@ python3 scripts/check_images.py data/runs/room-v1/images --move-rejects
 | Viewer load time and FPS | Viewer HUD (Load, FPS), measured on the deployed URL |
 | Quality observations | Screenshots from entrance, each corner, and furniture close-ups |
 
-## 9. Scaling up (Round 3 and later)
+## 9. Object or small-scene orbit (sharpest results)
+
+Gaussian splatting is sharpest when every surface is seen from many directions. A room is filmed
+from the inside looking out, so each wall gets few viewpoints. An **orbit around one object or
+corner** gives every part dozens of views and produces the crispest models. Use it for showcase
+spaces (a bicycle, a statue, a desk setup, a plant stand), alongside the room SOP above.
+
+1. **Pick the subject.** Use a textured object with free space to walk all the way round it.
+   Shade or overcast light is better than direct sun, and nothing in the scene should move.
+2. **Phone settings.** Same as §2: 4K at 30 fps, 1× lens, AE/AF locked on the subject.
+3. **Route (90–120 s):**
+   - Three slow circles at 1–2 m distance, about 30–40 s per circle, with the subject always
+     centred.
+   - Circle 1 at chest height, looking slightly down.
+   - Circle 2 at waist height.
+   - Circle 3 with the phone above your head, looking down.
+4. **Close the loop.** End each circle where it started, then overlap a few seconds.
+5. Run the same pipeline as a room.
+
+## 10. Scaling up (Round 3 and later)
 
 For larger venues, capture each room with this SOP plus one **linking pass** through every doorway (walk through slowly, filming both sides). Then use COLMAP vocabulary-tree matching (`-Matching vocab_tree`) on the combined frames, or reconstruct rooms separately and align them by shared doorway frames.

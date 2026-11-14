@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "note": "The space library shown on the landing page. Each entry opens its own scene manifest; ?space=<id> links straight to it. The first entry is the default.",
+  "spaces": [
+    {
+      "id": "room2",
+      "name": "Room 02",
+      "kind": "Hostel room · Indoor",
+      "manifest": "models/manifest.json",
+      "cover": "images/room2-view-0.jpg",
+      "summary": "1.3M Gaussians · search, places and floor navigation"
+    }
+  ]
+}
