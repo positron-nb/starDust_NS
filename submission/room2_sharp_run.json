@@ -1,0 +1,41 @@
+{
+  "run_id": "room2-sharp",
+  "replaces": "room2-full (submission/room2_full_run.json)",
+  "input_images": 1486,
+  "registered_frames": 1474,
+  "training_frames": 1474,
+  "training_resolution": [
+    1600,
+    900
+  ],
+  "model_options": {
+    "camera_optimizer": "SO3xR3",
+    "bilateral_grid": true,
+    "rasterize_mode": "antialiased",
+    "scale_regularization": true
+  },
+  "final_checkpoint_step": 61000,
+  "note_on_steps": "A CUDA 'unknown error' stopped the run at step 21,980. It resumed from the step-21,000 checkpoint; Nerfstudio counts --max-num-iterations from the resume step, so the run was stopped by hand after the step-61,000 checkpoint (60,000 planned steps plus 1,000).",
+  "trainer": "nerfstudio 1.1.5 / Splatfacto / gsplat 1.4.0",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU (8151 MiB)",
+  "environment": "WSL2 Ubuntu 22.04",
+  "training_start": "2026-11-14T12:21:08+05:30",
+  "resume_start": "2026-11-14T13:37:42+05:30",
+  "export_end": "2026-11-14T16:02:43+05:30",
+  "seconds_per_step_approx": 0.2,
+  "checkpoint_gaussians": 1325907,
+  "exported_gaussians": 1322884,
+  "non_finite_gaussians": 0,
+  "low_opacity_filtered": 3023,
+  "sh_degree": 3,
+  "ply_bytes": 328076826,
+  "ply_sha256": "60afdcf9b9281081c240b249335f4202ebcdd6b82f062f8969ef3865f9d0a014",
+  "spz_bytes": 25274945,
+  "spz_sha256": "6a8a7d5edb0ecde4a6e1d7dfe9b0942d110031c95d072319820d20851b70b3e6",
+  "scale": 1.010737,
+  "floorY": -1.252304,
+  "nav_grid_walkable_cells": 984,
+  "nav_grid_walkable_area_m2": 1.574,
+  "comparison": "Rendered at the three saved views (2160x1350) beside the room2-full model. The colour speckle on walls and the desk is largely gone and the window bars are cleaner; fine texture is similar. Visual judgement only.",
+  "held_out_evaluation": false
+}

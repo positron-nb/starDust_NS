@@ -1,7 +1,7 @@
 {
-  "name": "Reconstructed room room2 \u00b7 full 60k training",
+  "name": "Reconstructed room room2 · sharper 60k training",
   "provenance": "reconstruction",
-  "file": "models/room2-full-60k.spz",
+  "file": "models/room2-sharp.spz",
   "rotationDeg": [
     -90,
     0,
@@ -104,5 +104,5 @@
   "nav": "models/room2.nav.json",
   "pois": "models/room2.pois.json",
   "views": "models/room2.views.json",
-  "title": "Room 02 \u00b7 Full 60k reconstruction"
+  "title": "Room 02 · Sharper reconstruction"
 }
