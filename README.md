@@ -149,4 +149,4 @@ GitHub Actions (`.github/workflows/ci.yml`) runs a clean install, the tests, the
 
 ## Credits and licences
 
-This project's code is MIT-licensed (see `LICENSE`). It builds on COLMAP (BSD-3), nerfstudio (Apache-2.0), gsplat (Apache-2.0), Spark (MIT), three.js (MIT), splat-transform (MIT), Vite (MIT) and FFmpeg via imageio-ffmpeg (LGPL/GPL binaries, BSD-2 wrapper). Full citations are in [`references.md`](references.md).
+This project's code is MIT-licensed (see `LICENSE`). It builds on COLMAP (BSD-3), nerfstudio (Apache-2.0), gsplat (Apache-2.0), PyTorch (BSD-3), Spark (MIT), three.js (MIT), splat-transform (MIT), Vite (MIT), FFmpeg via imageio-ffmpeg (LGPL/GPL binaries, BSD-2 wrapper) and Google Fonts (SIL OFL). All of these allow commercial use. The web app is hosted on Vercel's free Hobby plan, which is for non-commercial use. The full table, with versions, licences, commercial-use status and the tools we deliberately did not use (for example the non-commercial INRIA code and DUSt3R), is in [`references.md`](references.md).

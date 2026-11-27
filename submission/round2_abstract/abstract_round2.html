@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Abstract_TM-AFF7A2B2207 · StarDust · Namma Space Round 2</title>
+<style>
+  @page { size: A4; margin: 12mm 13mm 12mm 13mm; }
+  :root { --ink:#15181e; --muted:#5b6370; --line:#d9dde3; --soft:#f4f5f7; --hl:#b7791f; --hlsoft:#fff6e0; --own:#fdf1d6; --oss:#eef1f5; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Inter, Arial, sans-serif; color: var(--ink); font-size: 8.9pt; line-height: 1.38; margin: 0; }
+  .page { break-after: page; position: relative; min-height: 270mm; }
+  .page:last-child { break-after: auto; }
+  .running { display: flex; justify-content: space-between; font-size: 7.6pt; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 3pt; margin-bottom: 7pt; }
+  .foot { position: absolute; bottom: 0; right: 0; font-size: 7.6pt; color: var(--muted); }
+  h1 { font-size: 15pt; margin: 0 0 1pt; letter-spacing: -0.01em; }
+  h1 .star { color: var(--hl); }
+  .sub { color: var(--muted); font-size: 8.4pt; margin: 0 0 7pt; }
+  h2 { font-size: 10.6pt; margin: 8pt 0 3pt; padding-bottom: 2pt; border-bottom: 1.5px solid var(--hl); break-after: avoid; }
+  h3 { font-size: 9.1pt; margin: 5pt 0 2pt; break-after: avoid; }
+  p { margin: 0 0 4pt; }
+  ul, ol { margin: 0 0 4pt; padding-left: 13pt; }
+  li { margin-bottom: 1.2pt; }
+  a { color: #8a5a12; }
+  table { width: 100%; border-collapse: collapse; margin: 2pt 0 5pt; font-size: 8.1pt; break-inside: avoid; }
+  th, td { border: 1px solid var(--line); padding: 2.2pt 4pt; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 7.8pt; background: var(--soft); padding: 0 2pt; border-radius: 2pt; }
+  .todo { background: #ffe1e1; color: #9b1c1c; font-weight: 600; padding: 0 2pt; border-radius: 2pt; }
+  .key { background: var(--hlsoft); border: 1px solid #efd59a; border-radius: 4pt; padding: 4pt 7pt; margin: 3pt 0 6pt; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; }
+  .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5pt; margin: 3pt 0; }
+  .thumbs figure { margin: 0; }
+  .thumbs img { width: 100%; display: block; border-radius: 3pt; border: 1px solid var(--line); }
+  figcaption { font-size: 7.4pt; color: var(--muted); margin-top: 1.5pt; }
+  .fig img { max-width: 100%; max-height: 50mm; display: block; margin: 0 auto; border-radius: 3pt; border: 1px solid var(--line); }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; }
+  .small { font-size: 7.8pt; color: var(--muted); }
+  .two-col { columns: 2; column-gap: 12pt; }
+  .two-col li { break-inside: avoid; }
+  .team td:first-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 ================= -->
+<section class="page">
+  <div class="running"><span>Namma Space Round 2 · Technical Abstract</span><span>Team TM-AFF7A2B2207 · StarDust</span></div>
+  <h1><span class="star">✦</span> StarDust: phone videos to a walkable, searchable 3D space</h1>
+  <p class="sub">Page 1: Overview, architecture and data · Live app <a href="https://stardust-ns.vercel.app">stardust-ns.vercel.app</a> · Code <a href="https://github.com/positron-nb/starDust_NS/tree/round2">github.com/positron-nb/starDust_NS/tree/round2</a></p>
+
+  <h2>Team details</h2>
+  <table class="team">
+    <tr><th>Team ID</th><td colspan="3"><b>TM-AFF7A2B2207</b></td></tr>
+    <tr><th>Team name</th><td colspan="3"><b>StarDust</b></td></tr>
+    <tr><th>Member</th><th>College</th><th>Current year &amp; programme</th><th>Role</th></tr>
+    <tr><td><b>Abhishek Kumar Singh</b> (team lead)</td><td><span class="todo">TODO college</span></td><td><span class="todo">TODO year, programme</span></td><td><span class="todo">TODO role</span></td></tr>
+    <tr><td><b>Abhinav Rai</b></td><td><span class="todo">TODO college</span></td><td><span class="todo">TODO year, programme</span></td><td><span class="todo">TODO role</span></td></tr>
+    <tr><td><b>Gaurav Singh Rajpoot</b></td><td><span class="todo">TODO college</span></td><td><span class="todo">TODO year, programme</span></td><td><span class="todo">TODO role</span></td></tr>
+    <tr><td><b>Naman Singh</b></td><td><span class="todo">TODO college</span></td><td><span class="todo">TODO year, programme</span></td><td><span class="todo">TODO role</span></td></tr>
+  </table>
+
+  <h2>Summary</h2>
+  <p>StarDust turns ordinary smartphone videos of our own hostel rooms into a photorealistic 3D space in the browser. The current release covers <b>room2</b>, a furnished hostel room of about <span class="todo">TODO m² (tape)</span>, reconstructed from one 15-minute 4K video. <span class="todo">TODO: add the corridor and second room once captured.</span> In the browser you walk with WASD and the mouse, see your position on a floor map, click or aim at labelled places (beds, desks, door, wardrobe and five more), search for them in plain words ("almirah", "hoodie") and follow a route on the floor that goes around furniture. <b>Approach: hybrid.</b> A 3D Gaussian Splatting model gives the photorealistic view. A walkable-floor grid derived from the same splats gives collision and path planning. Hardware: one Android phone and one laptop (RTX 5060 Laptop GPU, 8 GB). No cloud GPU is used for the current model.</p>
+
+  <h2>Architecture</h2>
+  <svg viewBox="0 0 720 196" width="100%" role="img" aria-label="Pipeline from capture to web app">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6370"/></marker></defs>
+    <g font-size="9.5">
+      <rect x="4" y="8" width="160" height="78" rx="7" fill="#fdf1d6" stroke="#d9b56a"/>
+      <text x="14" y="26" font-weight="700">① Capture</text><text x="14" y="42">phone video per room, SOP:</text><text x="14" y="55">4 loops, 3 heights, AE/AF lock</text><text x="14" y="74" fill="#8a5a12" font-weight="600">own SOP</text>
+      <rect x="184" y="8" width="160" height="78" rx="7" fill="#fdf1d6" stroke="#d9b56a"/>
+      <text x="194" y="26" font-weight="700">② Frames &amp; QC</text><text x="194" y="42">2 fps, sharpest of 3,</text><text x="194" y="55">blur / texture / duplicate gate</text><text x="194" y="74" fill="#8a5a12" font-weight="600">own code</text>
+      <rect x="364" y="8" width="160" height="78" rx="7" fill="#eef1f5" stroke="#aab3c0"/>
+      <text x="374" y="26" font-weight="700">③ Camera poses</text><text x="374" y="42">COLMAP 4.2.1 on laptop GPU</text><text x="374" y="55">SIFT, exhaustive matching</text><text x="374" y="74" fill="#5b6370" font-weight="600">open source (+ own wrapper)</text>
+      <rect x="544" y="8" width="170" height="78" rx="7" fill="#eef1f5" stroke="#aab3c0"/>
+      <text x="554" y="26" font-weight="700">④ Gaussian splats</text><text x="554" y="42">nerfstudio Splatfacto + gsplat,</text><text x="554" y="55">60k steps, pose + exposure fix</text><text x="554" y="74" fill="#5b6370" font-weight="600">open source (+ own launcher)</text>
+      <rect x="4" y="112" width="220" height="78" rx="7" fill="#fdf1d6" stroke="#d9b56a"/>
+      <text x="14" y="130" font-weight="700">⑤ Export, compress, calibrate</text><text x="14" y="146">ns-export → splat-transform SPZ;</text><text x="14" y="159">scale, floor, walk outline from poses</text><text x="14" y="178" fill="#8a5a12" font-weight="600">open source + own calibration</text>
+      <rect x="244" y="112" width="220" height="78" rx="7" fill="#fdf1d6" stroke="#d9b56a"/>
+      <text x="254" y="130" font-weight="700">⑥ Navigation &amp; POIs</text><text x="254" y="146">floor grid from splats, obstacles,</text><text x="254" y="159">pois.json, A* routes, search</text><text x="254" y="178" fill="#8a5a12" font-weight="600">own code</text>
+      <rect x="484" y="112" width="230" height="78" rx="7" fill="#fdf1d6" stroke="#d9b56a"/>
+      <text x="494" y="130" font-weight="700">⑦ Web app (Vercel)</text><text x="494" y="146">three.js + Spark renderer; WASD,</text><text x="494" y="159">labels, search, route, map, glide</text><text x="494" y="178" fill="#8a5a12" font-weight="600">own code on open-source engines</text>
+      <g stroke="#5b6370" stroke-width="1.4" marker-end="url(#a)" fill="none">
+        <path d="M164 47 H182"/><path d="M344 47 H362"/><path d="M524 47 H542"/>
+        <path d="M629 86 V98 H114 V110"/><path d="M224 151 H242"/><path d="M464 151 H482"/>
+      </g>
+    </g>
+  </svg>
+  <p class="small">Fig. 1. System architecture. Gold boxes are our own code or procedure; grey boxes are open-source tools run as-is behind our own scripts.</p>
+
+  <h2>Data declaration</h2>
+  <p>All data was captured by our team, in our own hostel room, on 30 Oct 2026, with an Android phone (<span class="todo">TODO model</span>): one unedited video, 15 min 1 s, 3840×2160 at 30 fps (HEVC, 10.8 GB), from which 1,803 frames were extracted and 1,486 passed our quality gate. <span class="todo">TODO: add the corridor and second-room videos.</span> All raw files are in the <code>raw_capture/</code> folder with one row each in <code>capture_log.csv</code>. <b>No public dataset, pre-trained reconstruction, third-party capture or AI-generated geometry is used.</b></p>
+  <div class="foot">Page 1 of 5</div>
+</section>
+
+<!-- ================= PAGE 2 ================= -->
+<section class="page">
+  <div class="running"><span>Namma Space Round 2 · Technical Abstract</span><span>Team TM-AFF7A2B2207 · StarDust</span></div>
+  <h2 style="margin-top:0">Page 2: Data capture SOP</h2>
+  <p class="small">Written so that someone else, following only this page, produces the same capture. The full SOP with a failure table is <code>capture_sop.md</code> in the repository.</p>
+
+  <div class="grid2">
+    <div>
+      <h3>Device and camera settings</h3>
+      <ul>
+        <li>Any recent Android or iPhone with a ≥ 12 MP main camera; tested on <span class="todo">TODO model</span>. No LiDAR, no extra hardware.</li>
+        <li><b>Main 1× lens only</b>, no zoom, no lens switching (one camera model for COLMAP).</li>
+        <li><b>Video, 4K at 30 fps, landscape</b> for the whole take.</li>
+        <li><b>Exposure and focus locked</b> by long-pressing a mid-grey wall; auto-HDR off.</li>
+        <li>Standard stabilisation on; "action / super-steady" off (it crops and warps frames).</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Lighting and preparation</h3>
+      <ul>
+        <li>Daytime with all room lights on; curtains adjusted so no area is fully black or white on screen. Do not film straight into a bright window.</li>
+        <li>Fans and screens off, nobody in frame, nothing moving. Doors fixed in the position they will have in the model.</li>
+        <li>Mirrors covered or avoided (they create "ghost rooms"). Private papers and photos put away.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Movement, heights and distances (every room)</h3>
+  <table>
+    <tr><th>Step</th><th>Movement</th><th>Height &amp; angle</th><th>Distance</th><th>Speed</th></tr>
+    <tr><td>a. Entrance</td><td>Stand in the doorway and film the whole room</td><td>Chest (≈ 1.3 m), level</td><td>at the door</td><td>10 s</td></tr>
+    <tr><td>b. Outer loop</td><td>Clockwise along the walls, camera facing the room centre; pause 3–5 s at each corner, tilting up and down</td><td>Chest, 10–15° down</td><td>≈ 0.5 m from walls</td><td>≈ 0.3 m/s</td></tr>
+    <tr><td>c. Inner loop</td><td>Half-way to the centre, camera facing the walls</td><td>Chest, level</td><td>1–2 m from walls</td><td>≈ 0.3 m/s</td></tr>
+    <tr><td>d. Furniture &amp; low pass</td><td>Arc round beds, desk and wardrobe</td><td>Chest, then waist (≈ 0.9 m), 30° down</td><td>≈ 1 m</td><td>slow</td></tr>
+    <tr><td>e. High pass</td><td>Outer loop again with the phone raised</td><td>≈ 1.6–1.7 m, 20–30° down</td><td>≈ 0.5 m</td><td>≈ 0.3 m/s</td></tr>
+    <tr><td>f. Close</td><td>Return to the entrance and face into the room</td><td>Chest</td><td>at the door</td><td>5 s</td></tr>
+  </table>
+
+  <h3>Overlap and corner coverage</h3>
+  <p>Always move sideways while turning (pure rotation gives COLMAP no parallax), and take at least 6 s per 90° of turn. Every corner is seen from at least three positions (b, c, e), every wall from at least two heights, and furniture or an edge is in every frame (never a blank wall alone).</p>
+
+  <h3>Capture sequence and file naming</h3>
+  <p>One video per room or corridor. Order: our room → corridor → next room. The corridor video starts inside the doorway of the previous room and ends inside the next one, so neighbouring videos share frames. Files are copied off the phone unedited and named <code>R&lt;nn&gt;_&lt;floor&gt;_&lt;Room&gt;.mp4</code> (e.g. <code>R01_<span class="todo">FL</span>_HostelRoom.mp4</code>); each gets a row in <code>capture_log.csv</code> with the phone's original file name.</p>
+
+  <h3>Floor plan and scale</h3>
+  <p>No floor plan was drawn. Metric scale comes from the camera path: the SOP holds the phone at chest height, so the median camera height is set to 1.3 m (<code>scripts/calibrate_from_poses.py</code>). Tape-measured room dimensions are used only to check the scale (page 4).</p>
+
+  <h3>Capture examples (frames from the raw room2 video)</h3>
+  <div class="thumbs">
+    <figure><img src="img/capture_desk_bed.jpg" alt=""><figcaption>1:35 · desk and bed, tilted down</figcaption></figure>
+    <figure><img src="img/capture_corner.jpg" alt=""><figcaption>7:50 · desk corner and chair</figcaption></figure>
+    <figure><img src="img/capture_window.jpg" alt=""><figcaption>9:05 · window wall</figcaption></figure>
+    <figure><img src="img/capture_door.jpg" alt=""><figcaption>11:35 · door corner</figcaption></figure>
+  </div>
+  <p class="small">Honest note: room2 was filmed before we added the high pass (e). Its frames span 0.86–1.62 m above the floor (median 1.30 m), which is why views from higher than about 1.6 m show ghosting (page 4).</p>
+  <div class="foot">Page 2 of 5</div>
+</section>
+
+<!-- ================= PAGE 3 ================= -->
+<section class="page">
+  <div class="running"><span>Namma Space Round 2 · Technical Abstract</span><span>Team TM-AFF7A2B2207 · StarDust</span></div>
+  <h2 style="margin-top:0">Page 3: Reconstruction pipeline, POIs and navigation</h2>
+
+  <ol>
+    <li><b>Frames</b> (<code>extract_frames.py</code>, own). Decode at 6 fps, keep the sharpest of every 3 (variance of the Laplacian), resize to 1600 px wide. room2: 15:01 video → 5,409 candidates → 1,803 frames (882 s).</li>
+    <li><b>Quality gate</b> (<code>check_images.py</code>, own). Rejects blur (below max(40, 0.35 × median sharpness)), bad exposure, low texture and near-duplicates (dHash); the run stops if fewer than 40 frames remain. room2: 1,486 kept, 317 rejected.</li>
+    <li><b>Camera poses</b> (COLMAP 4.2.1 CUDA via <code>colmap_gpu.ps1</code>, own wrapper). SIFT (8,192 features), exhaustive GPU matching, incremental mapping, OPENCV camera. room2: <b>1,474 of 1,486 frames registered (99.2 %)</b>, 326,511 points, 0.65 px mean reprojection error. <i>What failed:</i> COLMAP on Colab's CPU with sequential matching registered only 67 % of an earlier capture; exhaustive matching on the laptop GPU recovered 99 %.</li>
+    <li><b>Gaussian splats</b> (nerfstudio 1.1.5 Splatfacto with gsplat 1.4.0, through our <code>train_file_backed.py</code>). All 1,474 frames at 1600×900, 60,000 steps, with camera-pose refinement (SO3xR3), a bilateral grid for per-frame exposure, anti-aliased rasterisation and scale regularisation. <i>What failed:</i> the stock data loader keeps every decoded image pinned in RAM, too much for 1,474 full-resolution frames on a 16 GB laptop; our launcher keeps the same lossless images in memory-mapped files. Free Colab T4 sessions disconnected mid-training, so we moved training to the laptop.</li>
+    <li><b>Visual quality.</b> Sharpest-frame selection and the blur gate reduce smear; exposure correction and anti-aliasing removed the colour blotches on walls and the desk (compared at three saved views); a low-opacity filter drops weak Gaussians at export. Not yet done: depth or plane priors for blank walls.</li>
+    <li><b>Export and compression.</b> <code>ns-export</code> → PLY (1,322,884 Gaussians, SH degree 3, 328 MB) → <code>splat-transform</code> SPZ (25.3 MB, 4.4 s).</li>
+    <li><b>Scale and floor</b> (<code>calibrate_from_poses.py</code>, own). Applies nerfstudio's saved transform to the COLMAP poses, sets metric scale from the 1.3 m median camera height, takes the floor from the splat height distribution, and builds the walk outline from the camera path.</li>
+    <li><b>Several rooms.</b> Each room or corridor is reconstructed as its own model with its own manifest, POIs and floor grid. A space library (<code>spaces.json</code>) lists them, and the ‹ › switcher on the landing page moves between them. The rooms are not merged into one model yet.</li>
+  </ol>
+
+  <div class="grid2">
+    <div>
+      <h3>Walkable floor and obstacles (<code>build_navgrid.py</code>, own)</h3>
+      <p>Splats have no surfaces, so we rasterise them onto a 4 cm floor grid. A cell is an obstacle when at least 4 opaque splats fall in the body band 0.12–1.60 m above the floor; cells whose lowest splat is above 0.9 m need 60, which ignores floaters hanging in mid-air. Floor evidence, the walk outline, de-speckling and the component connected to the start give the walkable area (room2: 984 cells, 1.57 m²). A clearance map (chamfer distance) is stored with it.</p>
+      <h3>Routes and movement (<code>nav.js</code>, own)</h3>
+      <p>A* on the grid: 8-connected, octile heuristic, no corner cutting, an extra cost near walls so routes keep to the middle of the walkway, then string-pulling to straight segments. Body radius 6 cm, relaxed to 3 cm and then 0 in tight spots. The route is drawn as a gold chevron ribbon on the floor and on the minimap, and is replanned every 0.3 s as you walk. Collision uses the same grid with sliding along obstacles, so you cannot walk through a bed. "Glide" and auto-walk follow the route with eased motion.</p>
+    </div>
+    <div>
+      <h3>POIs, labels and search (<code>guide.js</code>, own)</h3>
+      <p>Each POI in <code>room2.pois.json</code> has an id, name, category, icon, description, search keywords, a 3D anchor and a radius (9 POIs). Labels are projected from the anchors every frame; clicking a label or aiming the crosshair at it opens a card with the name, category, description and walking distance. Search (<code>/</code>) scores every term against the name (×3), category and keywords (exact 5, prefix 3, substring 1.5) and needs every term to match, so "almirah" finds the wardrobe and "hoodie" the jacket hooks. Enter turns the view to the place and plans the route.</p>
+      <h3>Web app</h3>
+      <p>three.js 0.186 with the Spark 2.3 splat renderer, built with Vite and hosted as static files on Vercel. WASD + pointer-lock mouse (drag and on-screen arrows on phones), Shift to run, minimap with a live position arrow, saved viewpoints, a space library, and a 3-colour glass interface.</p>
+      <figure class="fig" style="margin:3pt 0 0"><img src="img/navigation_map.jpg" alt="Top-down walkable grid with routes"><figcaption>Fig. 2. room2 floor grid from the splats: walkable cells, obstacles and A* routes.</figcaption></figure>
+    </div>
+  </div>
+  <div class="foot">Page 3 of 5</div>
+</section>
+
+<!-- ================= PAGE 4 ================= -->
+<section class="page">
+  <div class="running"><span>Namma Space Round 2 · Technical Abstract</span><span>Team TM-AFF7A2B2207 · StarDust</span></div>
+  <h2 style="margin-top:0">Page 4: Results, limitations and third-party tools</h2>
+
+  <h3>Results (measured numbers only)</h3>
+  <table>
+    <tr><th>Metric</th><th>Value</th><th>How measured</th></tr>
+    <tr><td>Coverage</td><td>1 room (room2), ≈ <span class="todo">TODO</span> m², 1 floor. <span class="todo">TODO: corridor + second room</span></td><td>Tape measure; model floor grid</td></tr>
+    <tr><td>Registration</td><td>1,474 / 1,486 frames (99.2 %), 0.65 px reprojection error</td><td>COLMAP model analyser</td></tr>
+    <tr><td>Scale error</td><td><span class="todo">TODO</span> (mean, max over <span class="todo">N</span> distances)</td><td>Model distances vs tape measure (desk, door, wall to wall)</td></tr>
+    <tr><td>Image quality</td><td>No held-out score: all frames were used for training. Old vs new settings compared visually at 3 saved views</td><td>Renders at 2160×1350</td></tr>
+    <tr><td>Processing time</td><td>Frame extraction 14.7 min; COLMAP: features 50 s, exhaustive matching 2.1 h, mapping 13.9 h; training ≈ 3.4 h (0.2 s/step); export 3 min; SPZ 4.4 s; floor grid <span class="todo">TODO s</span></td><td>Script timers and logs; RTX 5060 Laptop 8 GB, Ryzen 9 270, 16 GB RAM, WSL2</td></tr>
+    <tr><td>Model size</td><td>1,322,884 Gaussians, SPZ 25.3 MB (PLY 328 MB, 13× smaller)</td><td>File sizes</td></tr>
+    <tr><td>Web performance</td><td>First load <span class="todo">TODO s</span>; <span class="todo">TODO</span> fps (laptop, Chrome, 1920×1080)</td><td>Viewer HUD (<code>I</code>): load time and FPS over a 60 s walk</td></tr>
+    <tr><td>Pathfinding</td><td>72 / 72 POI pairs reached; every POI reachable from the start; every route segment stays on walkable cells</td><td><code>npm test</code> (<code>test/js/nav.test.mjs</code>), 40 JS + 13 Python tests passing</td></tr>
+  </table>
+
+  <h3>Limitations</h3>
+  <ul>
+    <li><b>Heights not filmed.</b> room2's frames span 0.86–1.62 m, so raising the eye above about 1.6 m shows overlapping ghosts (around the door and the clothes on the grey bed). New captures add a high pass.</li>
+    <li><b>Rooms are separate models</b> joined by a space switcher, not one merged model; there is no stairs or second floor.</li>
+    <li>Scale comes from an assumed 1.3 m camera height and is only checked, not fixed, by tape measurements.</li>
+    <li>The view through the window and plain white walls are blurrier; COLMAP mapping is slow (13.9 h) with exhaustive matching on 1,486 frames.</li>
+    <li>POIs are tagged by hand; nothing is detected automatically.</li>
+  </ul>
+
+  <h3>Third-party tools and services</h3>
+  <table>
+    <tr><th>Tool / service</th><th>Version</th><th>Used for</th><th>Licence</th><th>Commercial use</th></tr>
+    <tr><td>COLMAP</td><td>4.2.1 (CUDA)</td><td>Camera poses</td><td>BSD-3-Clause</td><td>Yes</td></tr>
+    <tr><td>nerfstudio (Splatfacto)</td><td>1.1.5</td><td>Training, export</td><td>Apache-2.0</td><td>Yes</td></tr>
+    <tr><td>gsplat</td><td>1.4.0</td><td>Splat rasterisation</td><td>Apache-2.0</td><td>Yes</td></tr>
+    <tr><td>PyTorch / CUDA Toolkit</td><td>2.7.1 / 12.8</td><td>Training backend</td><td>BSD-3 / NVIDIA EULA</td><td>Yes</td></tr>
+    <tr><td>splat-transform</td><td>3.10.1</td><td>PLY → SPZ</td><td>MIT</td><td>Yes</td></tr>
+    <tr><td>three.js / Spark</td><td>0.186.1 / 2.3.1</td><td>Rendering in the browser</td><td>MIT / MIT</td><td>Yes</td></tr>
+    <tr><td>Vite / Node.js</td><td>8.3.4 / 24</td><td>Build</td><td>MIT / MIT</td><td>Yes</td></tr>
+    <tr><td>FFmpeg (imageio-ffmpeg), NumPy, Pillow</td><td>7.1, 2.5, 12.3</td><td>Frame decoding, image metrics</td><td>LGPL/GPL, BSD-3, MIT-CMU</td><td>Yes (binary run, not redistributed)</td></tr>
+    <tr><td>Inter, Instrument Serif, JetBrains Mono</td><td>Google Fonts</td><td>Typography</td><td>SIL OFL 1.1</td><td>Yes</td></tr>
+    <tr><td>Vercel</td><td>Hobby plan</td><td>Static hosting</td><td>Vercel terms</td><td>Hobby is non-commercial; Pro plan or any static host for commercial use</td></tr>
+    <tr><td>GitHub</td><td>n/a</td><td>Code hosting</td><td>GitHub terms</td><td>Yes</td></tr>
+  </table>
+  <p class="small">Deliberately not used because their licences are non-commercial: the original INRIA gaussian-splatting code and DUSt3R/MASt3R. The full table is <code>references.md</code>.</p>
+  <div class="foot">Page 4 of 5</div>
+</section>
+
+<!-- ================= PAGE 5 ================= -->
+<section class="page">
+  <div class="running"><span>Namma Space Round 2 · Technical Abstract</span><span>Team TM-AFF7A2B2207 · StarDust</span></div>
+  <h2 style="margin-top:0">Page 5: Own contribution</h2>
+
+  <table>
+    <tr><th style="width:38%">Used as-is (open source)</th><th>Written or modified by us (files in the repository)</th></tr>
+    <tr>
+      <td>
+        <ul>
+          <li>COLMAP feature extraction, matching and incremental SfM</li>
+          <li>nerfstudio data processing, Splatfacto optimiser and <code>ns-export</code></li>
+          <li>gsplat CUDA rasteriser</li>
+          <li>splat-transform PLY → SPZ compression</li>
+          <li>three.js engine and the Spark splat renderer</li>
+          <li>Vite build tool; FFmpeg decoder</li>
+        </ul>
+      </td>
+      <td>
+        <ul>
+          <li><b>Capture SOP</b> with multi-height loops, doorway linking and a failure table (<code>capture_sop.md</code>)</li>
+          <li><b>Frame selection and quality gate</b> (<code>scripts/extract_frames.py</code>, <code>scripts/check_images.py</code>)</li>
+          <li><b>Reconstruction drivers</b> with fail-fast gates and metrics (<code>run_reconstruction.ps1/.sh</code>, <code>colmap_gpu.ps1</code>)</li>
+          <li><b>Memory-mapped training launcher</b> for a 16 GB laptop (<code>scripts/train_file_backed.py</code>)</li>
+          <li><b>Calibration from camera poses</b>: metric scale, floor, walk outline, start pose (<code>scripts/calibrate_from_poses.py</code>)</li>
+          <li><b>Walkable-floor grid from splats</b> with floater rejection (<code>scripts/build_navgrid.py</code>)</li>
+          <li><b>A* routing, clearance, collision and search</b> (<code>app/nav.js</code>)</li>
+          <li><b>POI labels, aim picking, cards, route ribbon, replanning, glide and auto-walk</b> (<code>app/guide.js</code>, <code>*.pois.json</code>)</li>
+          <li><b>Viewer</b>: walk controller, manifest validation, minimap, saved views, space library, glass UI and pointer effects (<code>app/main.js</code>, <code>app/manifest.js</code>, <code>app/fx.js</code>, <code>app/style.css</code>)</li>
+          <li><b>Tests</b>: 40 JS and 13 Python tests, including all POI-to-POI routes (<code>test/</code>)</li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+
+  <h3>Consistency</h3>
+  <div class="key">This abstract, the walkthrough video and the live web app (<a href="https://stardust-ns.vercel.app">stardust-ns.vercel.app</a>) all correspond to repository branch <b>round2</b>, commit <b><span class="todo">TODO final hash</span></b> (<a href="https://github.com/positron-nb/starDust_NS/tree/round2">github.com/positron-nb/starDust_NS/tree/round2</a>).</div>
+  <div class="foot">Page 5 of 5</div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,3 @@
+# Frames from the raw capture and the built PDF go to the Drive folder, not to git.
+img/capture_*.jpg
+*.pdf

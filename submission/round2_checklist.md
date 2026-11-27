@@ -1,17 +1,33 @@
-# Round 2 release checklist (deadline 30 Nov 2026)
+# Round 2 submission checklist (hard deadline: 30 Nov 2026)
 
-Scope from the brief: POI labelling, spatial search with a transition to the POI, and active
-desktop path planning that stays on the floor and avoids walls and furniture.
+Source: the organisers' Round 2 submission guidelines and their sample Drive folder
+`T0000_TeamExample`. Our Drive folder is `TM-AFF7A2B2207_StarDust`; its layout is in
+`submission/round2_drive/README.md`.
 
-| Requirement / deliverable | Status | Evidence / location |
+## Mandatory items (missing any of these means the submission is not evaluated)
+
+| Item | Status | Where |
 |---|---|---|
-| POI labelling: click a zone to reveal its name | Done, verified locally | 9 POIs in `public/models/room2.pois.json`. Labels, click and crosshair picking, detail card (`app/guide.js`). |
-| Spatial search that takes you to the POI | Done, verified locally | `/` search with ranked results. Enter turns the view to the place and plans a route. `J` glides along the floor route. |
-| Path planning on the floor around walls and furniture | Done, verified locally | `scripts/build_navgrid.py` grid; A* with no corner cutting, wall-comfort cost and smoothing (`app/nav.js`). Figure: `docs/img/room2_navigation_map.jpg`. |
-| Game-like movement | Done, verified locally | Grid collision with sliding, auto-walk (`T`), replanning every 0.3 s |
-| Tests and CI | Passing | JS and Python suites via `npm test`. All 72 POI-to-POI routes on the published room arrive with clear segments. CI also checks the nav files are in the build. |
-| Documentation | Ready | `docs/round2_navigation.md`, README "Round 2 at a glance" |
-| Repository branch with the POI and navigation work | Done (access pending) | `round2` branch on GitHub (https://github.com/positron-nb/starDust_NS/tree/round2), also merged into `main`. The repository is private by the team's choice, so judges need access (public visibility or invited reviewers) before the link in the submission will open. |
-| Live web app link | Done, verified on production | https://stardust-ns.vercel.app/ serves the same JS bundle hash as the tested build. Checked 14 Nov: guide loads 9 POIs and the 77x73 grid, no console errors; search → glide → "You have arrived" on the live site, every sampled position on the floor grid. |
-| Demo video (3–5 min) | To record | Storyboard: `submission/round2_demo_storyboard.md` |
-| Frame rate with the guide active, phones | Not measured | Desktop is the target platform. No FPS claim is made. |
+| `links.txt` with exactly the 6 keys (`DRIVE_FOLDER`, `LIVE_WEB_APP`, `GITHUB_REPO`, `ABSTRACT_PDF`, `WALKTHROUGH_VIDEO`, `RAW_CAPTURE_FOLDER`) | Draft: 2 of 6 filled; the 4 Drive links come after upload | `submission/round2_drive/links.txt` |
+| Abstract PDF, ≤ 5 pages, page 1 starts with team ID, team name and every member's name, college, current year and programme | Draft, 5 pages. Missing: colleges, years and programmes, roles, phone model, tape measurements, FPS and load time, final commit, new rooms | `submission/round2_abstract/abstract_round2.html` → `Abstract_TM-AFF7A2B2207.pdf` (`scripts/render_pdf.ps1 … -MaxPages 5`) |
+| Raw capture: unedited videos named `R<nn>_<floor>_<Room>.mp4` and `capture_log.csv` with one row per file | room2 video available (`capture/room2.mp4`, 10.8 GB). Missing: floor, phone model, lighting, original file name, the new rooms | `submission/round2_drive/raw_capture/` |
+| Narrated video, 3:00–5:00, own voice, covering approach and walkthrough of all rooms | Script ready; to record after the new rooms are live | `submission/round2_demo_storyboard.md` |
+
+## Other requirements
+
+| Requirement | Status | Notes |
+|---|---|---|
+| Hosted web app (no localhost, ngrok or Colab) | Done | https://stardust-ns.vercel.app (Vercel). No `web_app/` folder needed. |
+| GitHub repo **public**, `GITHUB_REPO` pointing to the Round 2 branch | Branch done; **repo still private** | `round2` = `main` at `90fe310` (pushed 27 Nov). The team switches visibility to public. |
+| README with setup steps, a dependency file, sample data in a test folder, credits, no API keys | Done | `README.md`, `package.json`, `requirements.txt`, `test/sample_data/synthetic_room.ply`, `references.md`; secret scan found nothing |
+| Own space only; no public datasets, pre-trained scenes or AI-generated models | Done | Declared on abstract page 1 |
+| **Complete rooms (multiple rooms/floors), not single objects** | **At risk: only one room so far** | The team is recording a corridor and a second room. Each becomes its own space in the library. |
+| Abstract, code, video and demo show the same implementation | Pending | Fill in the final commit on abstract page 5 after the last change |
+| Only tools that allow commercial use, all credited | Done | `references.md`. Vercel Hobby is non-commercial hosting; this is disclosed. |
+
+## Before submitting
+
+- [ ] Repository switched to public; the `round2` link opens in an incognito window
+- [ ] Drive folder and **every file in it** shared as "Anyone with the link can view"
+- [ ] Every link in `links.txt` opened in an incognito window
+- [ ] Drive folder link submitted on the Techfest portal

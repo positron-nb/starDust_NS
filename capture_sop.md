@@ -8,7 +8,7 @@ This standard operating procedure (SOP) defines how a non-expert captures an ind
 
 | Choose | Avoid | Why |
 |---|---|---|
-| One room of 10–30 m² (bedroom, study, living room) for Round 1 | Whole flats or several rooms in one take | COLMAP registers one well-connected room far more reliably. Multi-room capture is a Round 3 extension (§9). |
+| Complete rooms of 10–30 m² each, plus the corridor that joins them. **One video per room or corridor** | Single objects, or several rooms in one take | The rules ask for complete rooms, not objects. One video per space keeps each COLMAP model well connected, and the corridor video links the spaces (§9). |
 | Furnished, with posters, books, rugs and plants | Bare white rooms, glass walls, large mirrors | SfM needs distinctive texture to match features. Reflections create "phantom rooms" behind mirrors. |
 | A room you can light evenly and keep still for about 5 min | Rooms with people, pets, ceiling fans or TVs playing | Anything that moves breaks multi-view consistency and produces floaters. |
 | A space with no private material on show | Visible documents, family photos, screens with personal data | The model is published publicly. |
@@ -31,12 +31,12 @@ This standard operating procedure (SOP) defines how a non-expert captures an ind
 
 1. **Walk slowly:** about 0.3 m/s, or roughly one small step per second. Rotate slowly, taking at least 6 s per 90°.
 2. **Translate, don't pivot.** Pure rotation on the spot gives COLMAP no parallax. Always move sideways while turning.
-3. **Keep the phone at chest height (≈ 1.3 m),** pointed slightly downward (≈ 10–15°) so that floor and furniture stay in frame. The floor anchors the up axis.
+3. **Film the main loop at chest height (≈ 1.3 m),** pointed slightly downward (≈ 10–15°) so that floor and furniture stay in frame. The floor anchors the up axis. Add one shorter loop at waist height (≈ 0.9 m) and one with the phone raised (≈ 1.6–1.7 m), both tilted down (§4). The model only looks right from heights the phone actually filmed. In room2 every frame was between 0.86 m and 1.62 m, so views from higher up show overlapping ghosts.
 4. **Keep 1–3 m from surfaces.** Very close shots lose context, and far shots lose detail.
 5. **Overlap:** every surface must appear in at least 3 viewpoints from different positions.
 6. Hold **3–5 s still at each corner** while slowly tilting up to the ceiling line and down to the floor.
 
-## 4. Capture route (repeatable, about 2–3 min for a 15 m² room)
+## 4. Capture route (repeatable, about 4 min for a 15 m² room)
 
 ```
       wall C
@@ -53,7 +53,8 @@ This standard operating procedure (SOP) defines how a non-expert captures an ind
 2. **Loop 1, outer perimeter (≈ 60 s).** Walk the walls clockwise 1–4, about 0.5 m from the walls, with the camera facing the room centre. Pause at each corner (§3.6).
 3. **Loop 2, inner loop (≈ 60 s).** Walk a smaller loop half-way to the centre, now facing outward toward the walls. This captures the walls head-on and closes the loop for COLMAP.
 4. **Loop 3, furniture and occluded areas (≈ 30–45 s).** Arc around large furniture (sofa, bed, table) at chest height, then once lower (≈ 0.8 m) to see under and around them.
-5. **Finish where you started**, facing the entrance. This revisits early frames, which helps loop closure.
+5. **Loop 4, high pass (≈ 45 s).** Repeat the outer loop with the phone raised to about 1.6–1.7 m, tilted 20–30° down. This covers the eye heights a visitor uses in the viewer, and the tops of wardrobes, beds and shelves.
+6. **Finish where you started**, facing the entrance. This revisits early frames, which helps loop closure.
 
 ## 5. Avoiding common failures
 
@@ -114,25 +115,27 @@ python3 scripts/check_images.py data/runs/room-v1/images --move-rejects
 | Viewer load time and FPS | Viewer HUD (Load, FPS), measured on the deployed URL |
 | Quality observations | Screenshots from entrance, each corner, and furniture close-ups |
 
-## 9. Object or small-scene orbit (sharpest results)
+## 9. Several rooms and the corridor between them
 
-Gaussian splatting is sharpest when every surface is seen from many directions. A room is filmed
-from the inside looking out, so each wall gets few viewpoints. An **orbit around one object or
-corner** gives every part dozens of views and produces the crispest models. Use it for showcase
-spaces (a bicycle, a statue, a desk setup, a plant stand), alongside the room SOP above.
+The submission covers complete rooms, never single objects. Capture them in this order:
 
-1. **Pick the subject.** Use a textured object with free space to walk all the way round it.
-   Shade or overcast light is better than direct sun, and nothing in the scene should move.
-2. **Phone settings.** Same as §2: 4K at 30 fps, 1× lens, AE/AF locked on the subject.
-3. **Route (90–120 s):**
-   - Three slow circles at 1–2 m distance, about 30–40 s per circle, with the subject always
-     centred.
-   - Circle 1 at chest height, looking slightly down.
-   - Circle 2 at waist height.
-   - Circle 3 with the phone above your head, looking down.
-4. **Close the loop.** End each circle where it started, then overlap a few seconds.
-5. Run the same pipeline as a room.
+1. **Plan the sequence.** Start in one room, go out through its door into the corridor, then into
+   the next room. Write the order down. Each file is named `R<nn>_<floor>_<Room>.mp4`, for example
+   `R01_GF_HostelRoom.mp4`, `R02_GF_Corridor.mp4` and `R03_GF_CommonRoom.mp4`.
+2. **One video per room,** following §3–§4 (four loops, about 4–6 min for a 10–20 m² room).
+3. **Corridor video (2–3 min).** Start inside the doorway of the previous room, so its first
+   seconds overlap with that room's video. Walk the corridor slowly at chest height, filming
+   both walls, and end inside the doorway of the next room.
+4. **Doors.** Leave every door between the spaces open and in the same position in all videos.
+5. **Log.** After each video, note the phone's original file name, the room, the floor, the
+   lighting and the duration in `capture_log.csv`. Copy the files to the laptop unedited (no
+   trimming, filters or re-encoding).
 
-## 10. Scaling up (Round 3 and later)
+Each video is reconstructed as its own model and appears as a separate space in the viewer's
+space library (`public/models/spaces.json`). Joining them into one model is §10.
 
-For larger venues, capture each room with this SOP plus one **linking pass** through every doorway (walk through slowly, filming both sides). Then use COLMAP vocabulary-tree matching (`-Matching vocab_tree`) on the combined frames, or reconstruct rooms separately and align them by shared doorway frames.
+## 10. Joining rooms into one model (future work)
+
+Two routes, neither used yet: run COLMAP once on the combined frames of all videos with
+vocabulary-tree matching, or reconstruct rooms separately and align them through the shared
+doorway frames with a similarity transform.

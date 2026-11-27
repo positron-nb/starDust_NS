@@ -1,0 +1,2 @@
+file,room,floor,device,resolution_fps,exposure_focus_locked,lighting,capture_date,duration,original_phone_filename,notes
+R01_TODO-FLOOR_HostelRoom.mp4,Hostel room (room2),TODO-FLOOR,TODO-PHONE-MODEL (Android 17),4K 30fps (3840x2160 HEVC),yes,TODO-LIGHTING,2026-10-30,15:01,TODO-ORIGINAL-NAME,perimeter loops + corners; source of the published room2 model
