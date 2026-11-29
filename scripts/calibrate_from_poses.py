@@ -66,6 +66,54 @@ def processed_pose_transform(dataparser: dict, metadata: dict) -> np.ndarray:
     return transform
 
 
+def fit_floor_plane(points: np.ndarray, below_z: float, *, tol: float = 0.02, iters: int = 3000,
+                    max_tilt_deg: float = 25.0, seed: int = 1) -> tuple[np.ndarray, float]:
+    """RANSAC plane through the splats under the cameras: the floor. Returns (unit normal, d) with n·p + d = 0.
+
+    Only near-horizontal planes are tried, so walls cannot win. The plane with the most inliers
+    within `tol` is refined by least squares on its inliers.
+    """
+    cand = points[points[:, 2] < below_z]
+    if len(cand) < 3:
+        raise ValueError("not enough splats under the cameras to fit a floor")
+    rng = np.random.default_rng(seed)
+    best_count, best = 0, None
+    cos_max = math.cos(math.radians(max_tilt_deg))
+    for _ in range(iters):
+        s = cand[rng.choice(len(cand), 3, replace=False)]
+        n = np.cross(s[1] - s[0], s[2] - s[0])
+        norm = np.linalg.norm(n)
+        if norm < 1e-12:
+            continue
+        n = n / norm
+        if n[2] < 0:
+            n = -n
+        if n[2] < cos_max:
+            continue
+        d = -float(n @ s[0])
+        count = int((np.abs(cand @ n + d) < tol).sum())
+        if count > best_count:
+            best_count, best = count, (n, d)
+    if best is None:
+        raise ValueError("no near-horizontal plane found")
+    n, d = best
+    inl = cand[np.abs(cand @ n + d) < tol]
+    a, b, c = np.linalg.lstsq(np.c_[inl[:, 0], inl[:, 1], np.ones(len(inl))], inl[:, 2], rcond=None)[0]
+    n = np.array([-a, -b, 1.0])
+    n /= np.linalg.norm(n)
+    return n, float(-c * n[2])
+
+
+def euler_xyz_degrees(r: np.ndarray) -> list[float]:
+    """three.js 'XYZ' Euler angles (R = Rx @ Ry @ Rz) of a rotation matrix, in degrees."""
+    y = math.asin(max(-1.0, min(1.0, r[0, 2])))
+    if abs(r[0, 2]) < 0.9999999:
+        x, z = math.atan2(-r[1, 2], r[2, 2]), math.atan2(-r[0, 1], r[0, 0])
+    else:
+        x, z = math.atan2(r[2, 1], r[1, 1]), 0.0
+    return [math.degrees(x), math.degrees(y), math.degrees(z)]
+
+
 def convex_hull(points: np.ndarray) -> np.ndarray:
     """Andrew's monotone chain; returns hull vertices counter-clockwise."""
     pts = sorted(map(tuple, points))
@@ -111,6 +159,14 @@ def main() -> int:
     ap.add_argument("--dataparser", type=Path, help="dataparser_transforms.json from the training run (optional)")
     ap.add_argument("--camera-height", type=float, default=1.3, help="phone height during capture, metres (SOP: 1.3)")
     ap.add_argument("--margin", type=float, default=0.25, help="grow the walk outline by this many metres")
+    ap.add_argument("--level-floor", type=Path, metavar="SPLAT_PLY",
+                    help="fit the floor plane in this splat.ply (RANSAC) and level it. Use when the floor comes out "
+                         "tilted, because nerfstudio's 'up' is the mean camera up vector and a capture that mostly "
+                         "faced one way tilts it")
+    ap.add_argument("--metres-per-unit", type=float,
+                    help="known scale from a reference length measured in the model, instead of assuming the "
+                         "median camera height is --camera-height")
+    ap.add_argument("--eye-height", type=float, default=1.6, help="viewer eye height in metres")
     args = ap.parse_args()
 
     metadata = json.loads(args.transforms.read_text())
@@ -131,10 +187,24 @@ def main() -> int:
     info = json.loads(args.splat_info.read_text())
     floor_z, ceil_z = float(info["floor_estimate_p2"]), float(info["ceiling_estimate_p98"])
     lo, hi = np.array(info["bounds_p2"]), np.array(info["bounds_p98"])
+    level = np.eye(3)
+    floor_tilt_deg = 0.0
+    if args.level_floor:
+        from splat_info import read_ply_vertices  # local import: only this option needs the PLY
+        v = read_ply_vertices(args.level_floor)
+        pts = np.stack([v["x"], v["y"], v["z"]], axis=1).astype(np.float64)
+        opacity = 1.0 / (1.0 + np.exp(-v["opacity"].astype(np.float64)))
+        pts = pts[np.isfinite(pts).all(axis=1) & (opacity >= 0.5)]
+        normal, d = fit_floor_plane(pts, float(np.median(pos[:, 2])) - 0.25)
+        level = rotation_matrix_between(normal, np.array([0, 0, 1.0]))
+        floor_tilt_deg = math.degrees(math.acos(min(1.0, float(normal[2]))))
+        pos = pos @ level.T
+        cams = np.einsum("ij,njk->nik", level, cams)
+        floor_z = -d  # after levelling, the floor plane is z = -d
     cam_h = float(np.median(pos[:, 2]) - floor_z)
     if cam_h <= 0:
         raise SystemExit(f"cameras are not above the splat floor (median height {cam_h:.3f}); check inputs")
-    metres_per_unit = args.camera_height / cam_h
+    metres_per_unit = args.metres_per_unit or args.camera_height / cam_h
 
     # Viewer world (rotation -90 deg about X): world x = x, world y = z, world z = -y.
     to_world = lambda p: np.array([p[0], -p[1]]) * metres_per_unit  # noqa: E731  (x, z) on the floor
@@ -154,11 +224,15 @@ def main() -> int:
     yaw = math.degrees(math.atan2(-dx, -dz))
 
     m = json.loads(args.manifest.read_text())
+    if args.level_floor:
+        # Viewer world = Rx(-90°) · level · p · scale, written as one three.js XYZ Euler rotation.
+        rx = np.array([[1.0, 0, 0], [0, 0, 1.0], [0, -1.0, 0]])
+        m["rotationDeg"] = [round(a, 4) for a in euler_xyz_degrees(rx @ level)]
     m.update({
         "name": m["name"].replace(" (uncalibrated draft)", ""),
-        "scale": r3(metres_per_unit),
+        "scale": round(float(metres_per_unit), 6),
         "floorY": r3(floor_z * metres_per_unit),
-        "eyeHeight": 1.6,
+        "eyeHeight": args.eye_height,
         "walkSpeed": 1.4,
         "start": {"position": [r3(start[0]), r3(start[1])], "yawDeg": r3(yaw)},
         "bounds": {"min": [r3(box_x[0]), r3(box_z[0])], "max": [r3(box_x[1]), r3(box_z[1])]},
@@ -169,6 +243,9 @@ def main() -> int:
         "transform_source": source,
         "cameras": len(pos),
         "camera_height_units_median": r3(cam_h),
+        "camera_height_m_median": r3(cam_h * metres_per_unit),
+        "floor_tilt_corrected_deg": r3(floor_tilt_deg),
+        "scale_source": "--metres-per-unit" if args.metres_per_unit else f"median camera height = {args.camera_height} m",
         "metres_per_unit": r3(metres_per_unit),
         "implied_floor_to_ceiling_m": r3((ceil_z - floor_z) * metres_per_unit),
         "implied_footprint_m": [r3(box_x[1] - box_x[0]), r3(box_z[1] - box_z[0])],

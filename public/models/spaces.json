@@ -9,6 +9,14 @@
       "manifest": "models/manifest.json",
       "cover": "images/room2-view-0.jpg",
       "summary": "1.3M Gaussians · search, places and floor navigation"
+    },
+    {
+      "id": "room3",
+      "name": "Room 03",
+      "kind": "4-seater room · Under construction",
+      "manifest": "models/room3.manifest.json",
+      "cover": "images/room3-view-0.jpg",
+      "summary": "406K Gaussians · search, places and floor navigation"
     }
   ]
 }

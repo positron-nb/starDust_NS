@@ -1,0 +1,100 @@
+{
+  "name": "Reconstructed room room3 · under construction",
+  "provenance": "reconstruction",
+  "file": "models/room3.spz",
+  "rotationDeg": [
+    -93.1437,
+    1.6194,
+    0.0444
+  ],
+  "scale": 3.21,
+  "floorY": -1.613,
+  "eyeHeight": 1.55,
+  "walkSpeed": 1.4,
+  "sprintMultiplier": 2,
+  "start": {
+    "position": [
+      -0.014,
+      0.017
+    ],
+    "yawDeg": -106.462
+  },
+  "bounds": {
+    "min": [
+      -3.802,
+      -2.594
+    ],
+    "max": [
+      3.461,
+      2.12
+    ]
+  },
+  "walkPolygon": [
+    [
+      -3.802,
+      0.037
+    ],
+    [
+      -0.677,
+      -2.513
+    ],
+    [
+      0.245,
+      -2.594
+    ],
+    [
+      0.916,
+      -2.528
+    ],
+    [
+      3.143,
+      -1.606
+    ],
+    [
+      3.219,
+      -1.543
+    ],
+    [
+      3.461,
+      -1.299
+    ],
+    [
+      2.498,
+      0.905
+    ],
+    [
+      2.011,
+      1.695
+    ],
+    [
+      1.76,
+      1.86
+    ],
+    [
+      0.889,
+      2.12
+    ],
+    [
+      0.223,
+      2.117
+    ],
+    [
+      -0.753,
+      1.888
+    ],
+    [
+      -1.852,
+      1.394
+    ],
+    [
+      -3.071,
+      0.798
+    ]
+  ],
+  "background": "#07080b",
+  "calibrated": true,
+  "nav": "models/room3.nav.json",
+  "pois": "models/room3.pois.json",
+  "views": "models/room3.views.json",
+  "title": "Room 03 · Under construction"
+}

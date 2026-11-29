@@ -166,12 +166,19 @@ test("POI search ranks name matches first and requires every term", () => {
   assert.deepEqual(searchPois(POIS, "zzz"), []);
 });
 
-function publishedRoom() {
-  const manifest = JSON.parse(readFileSync(join(root, "public/models/manifest.json"), "utf8"));
-  if (!manifest.nav || !manifest.pois) return null; // a model without navigation data
-  const grid = decodeNavGrid(JSON.parse(readFileSync(join(root, "public", manifest.nav), "utf8")));
-  const { pois } = JSON.parse(readFileSync(join(root, "public", manifest.pois), "utf8"));
-  return { manifest, grid, pois };
+// The default manifest plus every space in the library that has navigation data.
+function publishedRooms() {
+  const paths = new Set(["models/manifest.json"]);
+  for (const space of JSON.parse(readFileSync(join(root, "public/models/spaces.json"), "utf8")).spaces) paths.add(space.manifest);
+  const rooms = [];
+  for (const path of paths) {
+    const manifest = JSON.parse(readFileSync(join(root, "public", path), "utf8"));
+    if (!manifest.nav || !manifest.pois) continue; // a model without navigation data
+    const grid = decodeNavGrid(JSON.parse(readFileSync(join(root, "public", manifest.nav), "utf8")));
+    const { pois } = JSON.parse(readFileSync(join(root, "public", manifest.pois), "utf8"));
+    rooms.push({ name: path, manifest, grid, pois });
+  }
+  return rooms;
 }
 
 function assertClearRoute(grid, route, label) {
@@ -182,9 +189,7 @@ function assertClearRoute(grid, route, label) {
   }
 }
 
-test("published room: nav grid is one connected floor and every POI is reachable from the start", () => {
-  const room = publishedRoom();
-  if (!room) return;
+for (const room of publishedRooms()) test(`published room ${room.name}: nav grid is one connected floor and every POI is reachable from the start`, () => {
   const { manifest, grid, pois } = room;
   const walkable = grid.walk.reduce((a, b) => a + b, 0);
   assert.ok(walkable > 200, `walkable cells: ${walkable}`);
@@ -213,9 +218,7 @@ test("published room: nav grid is one connected floor and every POI is reachable
   }
 });
 
-test("published room: every POI can be reached from every other POI", () => {
-  const room = publishedRoom();
-  if (!room) return;
+for (const room of publishedRooms()) test(`published room ${room.name}: every POI can be reached from every other POI`, () => {
   const { grid, pois } = room;
   for (const a of pois) {
     const from = nearestWalkable(grid, a.anchor[0], a.anchor[2], 0);
