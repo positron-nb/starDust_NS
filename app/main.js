@@ -5,7 +5,8 @@ import * as THREE from "three";
 import { SparkRenderer, SplatMesh } from "@sparkjsdev/spark";
 import { DEFAULTS, constrainMove, nearestInside, percentileSorted, validateManifest } from "./manifest.js";
 import { createGuide } from "./guide.js";
-import { initPointerFx } from "./fx.js";
+import { exhibition, loadLibrary } from "./gallery.js";
+import { formatGaussians } from "./library.js";
 
 const params = new URLSearchParams(location.search);
 const CALIBRATE = params.has("calibrate");
@@ -21,7 +22,6 @@ const STALL_TIMEOUT_MS = 30000; // abort a download that receives no bytes for t
 const STATS_MAX_SAMPLES = 200000; // splat centres sampled for floor/bounds estimates
 const TOUCH_ONLY = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches;
 document.body.classList.toggle("touch-device", TOUCH_ONLY);
-initPointerFx();
 
 // ---------- DOM ----------
 const $ = (id) => document.getElementById(id);
@@ -61,6 +61,7 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 // ---------- Renderer ----------
 if (!hasWebGL2()) {
   fatal("WebGL 2 is not available", "This viewer needs a browser with WebGL 2 (current Chrome, Edge, Firefox or Safari) and hardware acceleration enabled.");
+  exhibition.connectViewer(() => exhibition.hide()); // the gallery still works; opening a space shows why it cannot load
   throw new Error("WebGL2 unavailable");
 }
 
@@ -87,6 +88,10 @@ ui.canvas.addEventListener("webglcontextlost", (e) => {
 });
 
 // ---------- Loading ----------
+// With a space library the front page is the exhibition (gallery.js) and no model is downloaded
+// until a space is opened. A link with ?space=, ?manifest= or ?calibrate opens the viewer directly.
+let sceneRequested = false; // a scene has been asked for since the page opened
+let localOpen = false;      // the model on screen came from the visitor's own file
 async function boot() {
   ui.touchNote.hidden = !TOUCH_ONLY;
   ui.error.hidden = true;
@@ -97,7 +102,16 @@ async function boot() {
     spaceIndex = spaces.length ? Math.max(0, spaces.findIndex((s) => s.id === wanted)) : -1;
     if (spaceIndex >= 0) MANIFEST_URL = spaces[spaceIndex].manifest;
   }
+  document.body.classList.toggle("has-library", spaces.length > 0);
+  $("btn-home").disabled = !spaces.length;
   renderSpaces();
+  renderLobby();
+  if (spaces.length) exhibition.connectViewer((index) => switchSpace(index, { history: "push" }));
+  if (spaces.length && !params.has("space") && !CALIBRATE) {
+    if (!exhibition.open) exhibition.show();
+    return; // wait in the gallery until a space is chosen
+  }
+  if (exhibition.open) exhibition.hide();
   return loadScene();
 }
 
@@ -107,6 +121,9 @@ let sceneToken = 0;
 async function loadScene() {
   const token = ++sceneToken;
   const stale = () => token !== sceneToken;
+  sceneRequested = true;
+  localOpen = false;
+  document.body.classList.remove("scene-ready");
   setLoading("Fetching scene manifest…", null);
   ui.error.hidden = true;
   ui.start.disabled = true;
@@ -154,16 +171,9 @@ async function loadScene() {
 }
 
 // The space library is optional: without it the viewer opens models/manifest.json as before.
+// gallery.js fetches it once for both the exhibition and the viewer.
 async function loadSpaces() {
-  try {
-    const res = await fetch("models/spaces.json", { cache: "no-cache" });
-    if (!res.ok || (res.headers.get("content-type") || "").includes("text/html")) return [];
-    return ((await res.json()).spaces || []).filter((s) => s && typeof s.id === "string" && typeof s.name === "string"
-      && typeof s.manifest === "string" && /\.json(\?.*)?$/i.test(s.manifest));
-  } catch (err) {
-    console.warn(`[stardust] space library unavailable: ${err.message}`);
-    return [];
-  }
+  return loadLibrary();
 }
 
 // Curated viewpoints are optional: a missing or malformed file only hides the scene browser.
@@ -194,6 +204,46 @@ function showModelInfo() {
       ? "Opened from your computer: nothing is uploaded. Alignment is estimated automatically from the splats."
       : "Procedurally generated test scene used to verify the viewer. It is not a reconstruction of a real room.";
   scene.background = new THREE.Color(m.background);
+  renderLobby();
+}
+
+// The library space on screen (or loading), or null for a local file or a ?manifest= link.
+function currentSpace() {
+  const space = spaces[spaceIndex];
+  return space && !localOpen && MANIFEST_URL === space.manifest ? space : null;
+}
+
+// The lobby (the overlay before and between walks) introduces the open space with its own words.
+function renderLobby() {
+  const space = currentSpace();
+  const library = spaces.length > 0;
+  $("btn-gallery").hidden = !library;
+  $("lobby-kicker").textContent = space
+    ? [`No. ${String(spaceIndex + 1).padStart(2, "0")}`, space.kind || space.category].filter(Boolean).join(" · ")
+    : "A REAL SPACE. A NEW WAY TO SEE IT.";
+  const tags = document.querySelector(".experience-tags");
+  for (const extra of tags.querySelectorAll("[data-extra]")) extra.remove();
+  tags.children[1].hidden = false;
+  if (!space) return;
+  if (space.description) ui.sub.textContent = space.description;
+  if (!state.loaded || state.mode === "loading") setRoomTitle(space);
+  const facts = [formatGaussians(space.gaussians) && `${formatGaussians(space.gaussians)} Gaussians`, space.capture].filter(Boolean);
+  for (const fact of facts) {
+    const span = document.createElement("span");
+    span.dataset.extra = "";
+    span.textContent = fact;
+    tags.append(span);
+  }
+  tags.children[1].hidden = facts.length > 0; // "No installation" makes room for the facts
+  const backdrop = $("lobby-backdrop-img");
+  if (space.cover && backdrop.getAttribute("src") !== space.cover) backdrop.src = space.cover;
+}
+
+// "Room 03" with the space's tagline as the highlighted line; built from text nodes, never markup.
+function setRoomTitle(space) {
+  const em = document.createElement("em");
+  em.textContent = space.tagline || "ready to explore.";
+  ui.title.replaceChildren(space.name, document.createElement("br"), em);
 }
 
 // Decode splat bytes into the scene. Returns false (after showing the error) on failure.
@@ -227,9 +277,13 @@ function finishLoad() {
   ui.start.disabled = false;
   setMode("ready");
   configureExperience();
-  ui.start.focus({ preventScroll: true });
+  if (!exhibition.open) ui.start.focus({ preventScroll: true });
   if (CALIBRATE) initCalibration();
   loadGuide();
+  // The lobby's cover picture is a render from the same viewpoint the camera now has. Give the
+  // splats a few frames to sort, then cross-fade from the picture to the live room.
+  const token = sceneToken;
+  setTimeout(() => { if (token === sceneToken && state.loaded) document.body.classList.add("scene-ready"); }, 300);
 }
 
 // Navigation data is optional and loads after the model, so a missing file never blocks viewing.
@@ -255,9 +309,14 @@ async function openLocalFile(file) {
   }
   if (document.pointerLockElement) document.exitPointerLock();
   sceneToken++; // a library room still loading must not replace the local file
+  sceneRequested = true;
+  localOpen = true;
   state.download?.abort();
   state.keys.clear();
   state.loaded = false;
+  document.body.classList.remove("scene-ready");
+  $("lobby-backdrop-img").removeAttribute("src"); // no library picture for someone's own file
+  if (exhibition.open) exhibition.hide();
   setMode("loading");
   showOverlay();
   ui.title.innerHTML = "Your own model,<br/><em>ready to explore.</em>";
@@ -397,6 +456,8 @@ function fail(title, err) {
   ui.errorTitle.textContent = title;
   ui.errorDetail.textContent = err?.message || String(err);
   ui.start.disabled = true;
+  $("error-gallery").hidden = !spaces.length;
+  if (exhibition.open) exhibition.hide();
   showOverlay();
 }
 
@@ -509,10 +570,13 @@ function showOverlay(paused = false) {
   ui.overlay.classList.remove("hidden");
   ui.overlay.removeAttribute("aria-hidden");
   if (state.loaded) {
-    // Fixed strings only: the highlighted phrase is markup, never user data.
-    ui.title.innerHTML = paused ? "Take your time.<br/><em>The room can wait.</em>" : "Some spaces deserve<br/>a <em>closer look.</em>";
+    const space = currentSpace();
+    // Fixed strings only: the highlighted phrase is markup, never user data (setRoomTitle uses text nodes).
+    if (paused) ui.title.innerHTML = "Take your time.<br/><em>The room can wait.</em>";
+    else if (space) setRoomTitle(space);
+    else ui.title.innerHTML = "Some spaces deserve<br/>a <em>closer look.</em>";
     ui.start.innerHTML = `${paused ? "Continue exploring" : "Step inside"} <span aria-hidden="true">↗</span>`;
-    ui.start.focus({ preventScroll: true });
+    if (!exhibition.open) ui.start.focus({ preventScroll: true });
   }
 }
 
@@ -581,6 +645,7 @@ const MOVE_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown
 
 window.addEventListener("keydown", (e) => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement || $("help-dialog").open) return;
+  if (exhibition.open) return; // the gallery scrolls with the keyboard; viewer shortcuts wait for a room
   const active = state.mode === "walk" || state.mode === "drag";
   if (MOVE_KEYS.has(e.code) && active) {
     state.keys.add(e.code);
@@ -706,6 +771,7 @@ function step(dt) {
 let lastTime = performance.now();
 let fpsFrames = 0, fpsTime = 0, hudTime = 0;
 renderer.setAnimationLoop((now) => {
+  if (exhibition.open) { lastTime = now; return; } // the gallery covers the canvas: keep the GPU idle
   const rawDt = Math.max((now - lastTime) / 1000, 0);
   const dt = Math.min(rawDt, 0.05);
   lastTime = now;
@@ -839,8 +905,9 @@ function configureExperience() {
   $("btn-preview").disabled = !available;
   $("btn-views").disabled = !available;
   $("btn-preview").hidden = !available;
-  // The panel also carries the ‹ › space switcher, so it stays whenever there is more than one space.
-  const showVisual = available || spaces.length > 1 || !!spaces[spaceIndex]?.cover;
+  // With a library the room itself is the lobby's backdrop and the gallery lists the spaces, so the
+  // preview card is only used for a model opened directly with ?manifest=.
+  const showVisual = !spaces.length && available;
   document.querySelector(".intro-visual").hidden = !showVisual;
   document.querySelector(".card").classList.toggle("single", !showVisual);
   renderSpaces();
@@ -914,32 +981,78 @@ function renderSpaces() {
   $("space-kind").textContent = space.kind || space.name;
 }
 
-// Opens another room in place: the page stays, only the model, views, places and floor grid change.
-// The address bar follows (?space=<id>) so a reload or a shared link opens the same room.
-function switchSpace(index) {
+// Opens a library space in the viewer, in place: the page stays, only the model, views, places
+// and floor grid change. The address bar follows (?space=<id>) so a reload or a shared link opens
+// the same room. `history`: "push" from the gallery (Back returns there), "replace" from the
+// Rooms menu, "none" when Back/Forward got us here.
+function switchSpace(index, { history: mode = "replace" } = {}) {
   if (!spaces.length) return;
   const next = (index + spaces.length) % spaces.length;
   setRoomMenu(false);
-  if (next === spaceIndex) return;
+  if (exhibition.open) exhibition.hide();
+  if (mode !== "none") {
+    const url = new URL(location.href);
+    for (const name of ["manifest", "view", "poi", "calibrate"]) url.searchParams.delete(name);
+    url.searchParams.set("space", spaces[next].id);
+    url.hash = "";
+    history[mode === "push" ? "pushState" : "replaceState"]({ space: spaces[next].id }, "", url);
+  }
+  if (next === spaceIndex && sceneRequested && !localOpen) {
+    // Already open or loading: show its lobby again.
+    if (state.mode !== "walk" && state.mode !== "drag") showOverlay();
+    renderSpaces();
+    renderLobby();
+    return;
+  }
   spaceIndex = next;
   MANIFEST_URL = spaces[next].manifest;
   for (const name of ["manifest", "view", "poi", "calibrate"]) params.delete(name);
-  const url = new URL(location.href);
-  for (const name of ["manifest", "view", "poi", "calibrate"]) url.searchParams.delete(name);
-  url.searchParams.set("space", spaces[next].id);
-  history.replaceState(null, "", url);
   if (document.pointerLockElement) document.exitPointerLock();
   stopHighlights();
   state.keys.clear();
   state.loaded = false;
+  localOpen = false;
   guide.load({}, location.href); // clears the previous room's labels, route and grid
   setMode("loading");
   showOverlay();
-  ui.title.innerHTML = "Some spaces deserve<br/>a <em>closer look.</em>";
   ui.start.innerHTML = 'Step inside <span aria-hidden="true">↗</span>';
   renderSpaces();
+  renderLobby();
+  setRoomTitle(spaces[next]);
   loadScene();
 }
+
+// Back to the exhibition. The open room stays loaded (re-entering it is instant) but stops
+// rendering while the gallery is on screen.
+function openGallery({ history: mode = "push" } = {}) {
+  if (!spaces.length) return;
+  if (document.pointerLockElement) document.exitPointerLock();
+  if (state.mode === "walk" || state.mode === "drag" || state.mode === "inspect") {
+    state.keys.clear();
+    state.dragging = false;
+    if (state.loaded) setMode("ready");
+  }
+  stopHighlights();
+  setRoomMenu(false);
+  if ($("help-dialog").open) $("help-dialog").close();
+  showOverlay(); // the lobby waits underneath for the way back in
+  if (mode !== "none") {
+    const url = new URL(location.href);
+    for (const name of ["space", "manifest", "view", "poi", "calibrate"]) url.searchParams.delete(name);
+    url.hash = "spaces";
+    history.pushState({ gallery: true }, "", url);
+  }
+  exhibition.show({ focusSpace: spaces[spaceIndex]?.id, toSpaces: true });
+}
+
+addEventListener("popstate", () => {
+  if (!spaces.length) return;
+  const id = new URLSearchParams(location.search).get("space");
+  if (!id) { if (!exhibition.open) openGallery({ history: "none" }); return; }
+  const index = spaces.findIndex((s) => s.id === id);
+  if (index >= 0) switchSpace(index, { history: "none" });
+});
+for (const id of ["btn-gallery", "error-gallery", "menu-gallery", "btn-home"]) $(id).addEventListener("click", () => openGallery());
 $("space-prev").addEventListener("click", () => switchSpace(spaceIndex - 1));
 $("space-next").addEventListener("click", () => switchSpace(spaceIndex + 1));
 

@@ -32,7 +32,7 @@
   .thumbs figure { margin: 0; }
   .thumbs img { width: 100%; display: block; border-radius: 3pt; border: 1px solid var(--line); }
   figcaption { font-size: 7.4pt; color: var(--muted); margin-top: 1.5pt; }
-  .fig img { max-width: 100%; max-height: 50mm; display: block; margin: 0 auto; border-radius: 3pt; border: 1px solid var(--line); }
+  .fig img { max-width: 100%; max-height: 36mm; display: block; margin: 0 auto; border-radius: 3pt; border: 1px solid var(--line); }
   svg text { font-family: "Segoe UI", Arial, sans-serif; }
   .small { font-size: 7.8pt; color: var(--muted); }
   .two-col { columns: 2; column-gap: 12pt; }
@@ -164,7 +164,7 @@
     <li><b>Visual quality.</b> Sharpest-frame selection and the blur gate reduce smear; exposure correction and anti-aliasing removed the colour blotches on walls and the desk (compared at three saved views); a low-opacity filter drops weak Gaussians at export. Not yet done: depth or plane priors for blank walls.</li>
     <li><b>Export and compression.</b> <code>ns-export</code> → PLY (1,322,884 Gaussians, SH degree 3, 328 MB) → <code>splat-transform</code> SPZ (25.3 MB, 4.4 s).</li>
     <li><b>Scale and floor</b> (<code>calibrate_from_poses.py</code>, own). Applies nerfstudio's saved transform to the COLMAP poses, sets metric scale from the 1.3 m median camera height, takes the floor from the splat height distribution, and builds the walk outline from the camera path. <i>What failed:</i> in room3 the floor came out tilted by 3.5° and the camera-height rule implied a 6 m ceiling, so most of the floor became "obstacle". We added a RANSAC floor-plane fit that levels the model, and took the scale from the room's 4-foot (1.2 m) tube light measured in the model (3.21 m per unit). Cross-checks: ceiling 3.56 m, bucket 0.22 m, camera 1.56 m.</li>
-    <li><b>Several rooms.</b> Each room or corridor is reconstructed as its own model with its own manifest, POIs and floor grid. A space library (<code>spaces.json</code>) lists them, and the ‹ › switcher on the landing page moves between them. The rooms are not merged into one model yet.</li>
+    <li><b>Several rooms.</b> Each room or corridor is reconstructed as its own model with its own manifest, POIs and floor grid. A space library (<code>spaces.json</code>) lists them; the front page is a searchable gallery of every space, and the Rooms menu switches between them without a reload. The rooms are not merged into one model yet.</li>
   </ol>
 
   <div class="grid2">
@@ -178,7 +178,7 @@
       <h3>POIs, labels and search (<code>guide.js</code>, own)</h3>
       <p>Each POI in <code>room2.pois.json</code> has an id, name, category, icon, description, search keywords, a 3D anchor and a radius (9 POIs). Labels are projected from the anchors every frame; clicking a label or aiming the crosshair at it opens a card with the name, category, description and walking distance. Search (<code>/</code>) scores every term against the name (×3), category and keywords (exact 5, prefix 3, substring 1.5) and needs every term to match, so "almirah" finds the wardrobe and "hoodie" the jacket hooks. Enter turns the view to the place and plans the route.</p>
       <h3>Web app</h3>
-      <p>three.js 0.186 with the Spark 2.3 splat renderer, built with Vite and hosted as static files on Vercel. WASD + pointer-lock mouse (drag and on-screen arrows on phones), Shift to run, minimap with a live position arrow, saved viewpoints, a space library, and a 3-colour glass interface.</p>
+      <p>three.js 0.186 with the Spark 2.3 splat renderer, built with Vite and hosted as static files on Vercel. The front page (39 KB of JavaScript) is a gallery of every space with Lenis smooth scrolling; a space's model is downloaded only when it is opened, and the viewer stops rendering while the gallery is shown. WASD + pointer-lock mouse (drag and on-screen arrows on phones), Shift to run, minimap with a live position arrow, saved viewpoints.</p>
       <figure class="fig" style="margin:3pt 0 0"><img src="img/navigation_map.jpg" alt="Top-down walkable grid with routes"><figcaption>Fig. 2. room2 floor grid from the splats: walkable cells, obstacles and A* routes.</figcaption></figure>
     </div>
   </div>
@@ -198,9 +198,9 @@
     <tr><td>Scale</td><td>room3: 1.2 m tube light → 3.21 m/unit; gives ceiling 3.56 m, camera 1.56 m, bucket 0.22 m. room2: tape check <span class="todo">TODO</span></td><td>Points picked in the model with <code>poi_anchor.py</code>; the same tube end found from two frames agrees within 1 cm</td></tr>
     <tr><td>Image quality</td><td>No held-out score: all frames were used for training. Old vs new settings compared visually at 3 saved views</td><td>Renders at 2160×1350</td></tr>
     <tr><td>Processing time</td><td>room2: frames 14.7 min; COLMAP matching 2.1 h + incremental mapping 13.9 h; training 60k steps ≈ 3.4 h. room3: COLMAP 12.5 min (global mapper); training 30k steps ≈ 1 h; export &lt; 1 min; SPZ 1.3 s</td><td>Script timers and logs; RTX 5060 Laptop 8 GB, Ryzen 9 270, 16 GB RAM, WSL2</td></tr>
-    <tr><td>Model size</td><td>room2: 1,322,884 Gaussians, SPZ 25.3 MB. room3: 405,560 Gaussians, SPZ 6.9 MB</td><td>File sizes</td></tr>
+    <tr><td>Model size</td><td>room2: 1,322,884 Gaussians, SPZ 25.3 MB. room3: 405,560 Gaussians, SPZ 7.2 MB</td><td>File sizes</td></tr>
     <tr><td>Web performance</td><td>First load <span class="todo">TODO s</span>; <span class="todo">TODO</span> fps (laptop, Chrome, 1920×1080)</td><td>Viewer HUD (<code>I</code>): load time and FPS over a 60 s walk</td></tr>
-    <tr><td>Pathfinding</td><td>Both rooms: 72 / 72 POI pairs reached (9 POIs each); every POI reachable from the start; every route segment stays on walkable cells</td><td><code>npm test</code> (<code>test/js/nav.test.mjs</code>), 42 JS + 16 Python tests passing</td></tr>
+    <tr><td>Pathfinding</td><td>Both rooms: 72 / 72 POI pairs reached (9 POIs each); every POI reachable from the start; every route segment stays on walkable cells</td><td><code>npm test</code> (<code>test/js/nav.test.mjs</code>), 46 JS + 16 Python tests passing</td></tr>
   </table>
 
   <h3>Limitations</h3>
@@ -221,7 +221,7 @@
     <tr><td>PyTorch / CUDA Toolkit</td><td>2.7.1 / 12.8</td><td>Training backend</td><td>BSD-3 / NVIDIA EULA</td><td>Yes</td></tr>
     <tr><td>splat-transform</td><td>3.10.1</td><td>PLY → SPZ</td><td>MIT</td><td>Yes</td></tr>
     <tr><td>three.js / Spark</td><td>0.186.1 / 2.3.1</td><td>Rendering in the browser</td><td>MIT / MIT</td><td>Yes</td></tr>
-    <tr><td>Vite / Node.js</td><td>8.3.4 / 24</td><td>Build</td><td>MIT / MIT</td><td>Yes</td></tr>
+    <tr><td>Vite / Node.js / Lenis</td><td>8.3.4 / 24 / 1.3.29</td><td>Build; gallery smooth scroll</td><td>MIT / MIT / MIT</td><td>Yes</td></tr>
     <tr><td>FFmpeg (imageio-ffmpeg), NumPy, Pillow</td><td>7.1, 2.5, 12.3</td><td>Frame decoding, image metrics</td><td>LGPL/GPL, BSD-3, MIT-CMU</td><td>Yes (binary run, not redistributed)</td></tr>
     <tr><td>Inter, Instrument Serif, JetBrains Mono</td><td>Google Fonts</td><td>Typography</td><td>SIL OFL 1.1</td><td>Yes</td></tr>
     <tr><td>Vercel</td><td>Hobby plan</td><td>Static hosting</td><td>Vercel terms</td><td>Hobby is non-commercial; Pro plan or any static host for commercial use</td></tr>
@@ -260,8 +260,9 @@
           <li><b>Walkable-floor grid from splats</b> with floater rejection (<code>scripts/build_navgrid.py</code>)</li>
           <li><b>A* routing, clearance, collision and search</b> (<code>app/nav.js</code>)</li>
           <li><b>POI labels, aim picking, cards, route ribbon, replanning, glide and auto-walk</b> (<code>app/guide.js</code>, <code>*.pois.json</code>)</li>
-          <li><b>Viewer</b>: walk controller, manifest validation, minimap, saved views, space library, glass UI and pointer effects (<code>app/main.js</code>, <code>app/manifest.js</code>, <code>app/fx.js</code>, <code>app/style.css</code>)</li>
-          <li><b>Tests</b>: 42 JS and 16 Python tests, including all POI-to-POI routes in every room (<code>test/</code>)</li>
+          <li><b>Viewer</b>: walk controller, manifest validation, minimap, saved views, glass UI and pointer effects (<code>app/main.js</code>, <code>app/manifest.js</code>, <code>app/fx.js</code>, <code>app/style.css</code>)</li>
+          <li><b>Front-page gallery</b> of every space with search, filters, sort, scroll reveals and the card-to-room transition (<code>app/gallery.js</code>, <code>app/library.js</code>, <code>public/models/spaces.json</code>)</li>
+          <li><b>Tests</b>: 46 JS and 16 Python tests, including all POI-to-POI routes in every room (<code>test/</code>)</li>
         </ul>
       </td>
     </tr>

@@ -11,14 +11,102 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./style.css" />
+    <!-- The exhibition is the front page unless the link opens a space, a manifest or calibration. -->
+    <script>if (!/[?&](space|manifest|calibrate)\b/.test(location.search)) document.documentElement.classList.add("ex-boot");</script>
   </head>
   <body class="landing">
+    <section id="exhibition" class="exhibition" aria-label="StarDust: real spaces in 3D" data-spotlight>
+      <div class="ex-progress" aria-hidden="true"><i></i></div>
+      <header class="ex-nav">
+        <a class="ex-brand" href="#home" aria-label="StarDust, back to top">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3l3.4 8.1L28 12.3l-6.5 5.7 2 8.6L16 22l-7.5 4.6 2-8.6L4 12.3l8.6-1.2z" /></svg></span>
+          <span>StarDust</span>
+        </a>
+        <nav class="ex-links" aria-label="Sections"><a href="#spaces" aria-current="false">Spaces</a><a href="#technology" aria-current="false">Technology</a><a href="#about" aria-current="false">About</a></nav>
+        <a class="ex-cta" href="#spaces">Enter a space <span aria-hidden="true">↘</span></a>
+      </header>
+
+      <div id="ex-scroll" class="ex-scroll" tabindex="-1">
+        <div id="ex-content" class="ex-content">
+          <section id="home" class="ex-hero" aria-labelledby="ex-title">
+            <div class="ex-hero-bg" aria-hidden="true"><img id="ex-hero-bg" alt="" hidden /></div>
+            <div class="ex-hero-copy">
+              <p class="ex-eyebrow" data-reveal><span class="ex-dot"></span> Real spaces · Filmed on a phone · Walkable in 3D</p>
+              <h1 id="ex-title" class="ex-title" data-split>Reality, <em>reconstructed.</em></h1>
+              <p class="ex-lede" data-reveal style="--d: 120ms">StarDust turns an ordinary phone video of a room into a photorealistic 3D space. Walk through it in your browser, find what is inside, and follow a path that goes around the furniture.</p>
+              <div class="ex-actions" data-reveal style="--d: 220ms">
+                <a class="btn primary ex-primary" href="#spaces" data-magnetic>Explore the spaces <span aria-hidden="true">↘</span></a>
+                <a class="ex-link" href="#technology">How it works <span aria-hidden="true">→</span></a>
+              </div>
+              <dl id="ex-stats" class="ex-stats" data-reveal style="--d: 320ms"></dl>
+            </div>
+            <div id="ex-stack" class="ex-stack" data-tilt aria-label="Featured spaces" hidden></div>
+            <a class="ex-scroll-cue" href="#spaces" aria-label="Scroll to the spaces"><span>Scroll</span><i aria-hidden="true"></i></a>
+          </section>
+
+          <section id="spaces" class="ex-gallery" aria-labelledby="ex-gallery-title">
+            <div class="ex-section-head">
+              <div>
+                <p class="ex-eyebrow" data-reveal>The collection · <span id="ex-total">00</span> spaces</p>
+                <h2 id="ex-gallery-title" class="ex-h2" data-split>Every space has <em>a story.</em></h2>
+              </div>
+              <p class="ex-lede" data-reveal style="--d: 120ms">A collection of real-world spaces, reconstructed in 3D and ready to explore. Open one to walk through it.</p>
+            </div>
+            <div class="ex-controls" data-reveal>
+              <label class="ex-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="ex-search" type="search" placeholder="Search spaces" autocomplete="off" spellcheck="false" aria-label="Search spaces by name or description" /></label>
+              <div id="ex-filters" class="ex-filters" role="group" aria-label="Filter by category" hidden></div>
+              <label class="ex-sort"><span>Sort</span><select id="ex-sort" aria-label="Sort spaces"><option value="collection">Collection order</option><option value="newest">Newest capture</option><option value="detail">Most Gaussians</option><option value="name">Name</option></select></label>
+              <span id="ex-count" class="ex-count" aria-live="polite"></span>
+            </div>
+            <div id="ex-grid" class="ex-grid"></div>
+            <div id="ex-empty" class="ex-empty" hidden><p>No space matches that search.</p><button id="ex-clear" class="btn ghost" type="button">Show all spaces</button></div>
+          </section>
+
+          <section id="technology" class="ex-tech" aria-labelledby="ex-tech-title">
+            <div class="ex-section-head">
+              <div>
+                <p class="ex-eyebrow" data-reveal>The technology</p>
+                <h2 id="ex-tech-title" class="ex-h2" data-split>From a phone video to a room <em>you can walk into.</em></h2>
+              </div>
+              <p class="ex-lede" data-reveal style="--d: 120ms">No scanner and no 3D modelling. Five steps take a video to a space in your browser. Room 02 and Room 03 were processed end to end on one laptop GPU.</p>
+            </div>
+            <ol id="ex-steps" class="ex-steps">
+              <li class="ex-step"><span class="ex-step-num">01</span><div><h3>Capture</h3><p>One unedited video per room, filmed on a phone with the main lens and exposure locked: slow loops along the walls and a pause at every corner.</p></div><dl class="ex-spec"><div><dt>Room 02</dt><dd>15 min 1 s · 4K 30 fps</dd></div><div><dt>Room 03</dt><dd>12 min 1 s · 4K 30 fps</dd></div></dl></li>
+              <li class="ex-step"><span class="ex-step-num">02</span><div><h3>Frames</h3><p>Our scripts keep the sharpest frame from every three and reject blurred, dark, textureless and duplicate frames before anything else runs.</p></div><dl class="ex-spec"><div><dt>Room 02</dt><dd>1,803 → 1,486 frames</dd></div><div><dt>Room 03</dt><dd>902 → 575 frames</dd></div></dl></li>
+              <li class="ex-step"><span class="ex-step-num">03</span><div><h3>Camera poses</h3><p>COLMAP matches features across the frames on the GPU and recovers where the phone was for each one.</p></div><dl class="ex-spec"><div><dt>Room 02</dt><dd>1,474 / 1,486 registered</dd></div><div><dt>Room 03</dt><dd>574 / 575 registered</dd></div></dl></li>
+              <li class="ex-step"><span class="ex-step-num">04</span><div><h3>Gaussian splats</h3><p>nerfstudio's Splatfacto with gsplat fits small coloured Gaussians until they reproduce every frame, with pose refinement, exposure correction and anti-aliasing.</p></div><dl class="ex-spec"><div><dt>Room 02</dt><dd>1.32 M Gaussians · 25.3 MB</dd></div><div><dt>Room 03</dt><dd>406 K Gaussians · 7.2 MB</dd></div></dl></li>
+              <li class="ex-step"><span class="ex-step-num">05</span><div><h3>In your browser</h3><p>three.js and the Spark renderer draw the splats in real time. A floor grid built from the same splats gives labelled places, search, collision, and A* routes that go around furniture.</p></div><dl class="ex-spec"><div><dt>Places</dt><dd>9 per room</dd></div><div><dt>Routes</dt><dd>Every pair of places tested</dd></div></dl></li>
+            </ol>
+          </section>
+
+          <section id="about" class="ex-about" aria-labelledby="ex-about-title">
+            <div>
+              <p class="ex-eyebrow" data-reveal>About StarDust</p>
+              <h2 id="ex-about-title" class="ex-h2" data-split>Spaces worth <em>stepping into.</em></h2>
+            </div>
+            <div class="ex-about-copy">
+              <p data-reveal>StarDust is the team behind this project. We wanted anyone with a phone to be able to share a real room as a place others can visit, not just as a set of photos.</p>
+              <p data-reveal style="--d: 100ms">We filmed every space here ourselves. Each one is a reconstruction of a real room: nothing is modelled by hand and nothing is generated by AI.</p>
+              <div class="ex-about-actions" data-reveal style="--d: 200ms">
+                <a class="btn ghost" href="https://github.com/positron-nb/starDust_NS" target="_blank" rel="noreferrer">Source on GitHub <span aria-hidden="true">↗</span></a>
+                <button id="ex-open-file" class="btn ghost" type="button">Open your own model <span aria-hidden="true">↥</span></button>
+              </div>
+              <p class="ex-credits" data-reveal style="--d: 260ms">Your own .spz, .ply, .sog or .splat file opens in the same viewer and never leaves your device. Built with three.js, Spark, Lenis, nerfstudio, gsplat and COLMAP.</p>
+            </div>
+          </section>
+
+          <footer class="ex-footer"><span>StarDust</span><span>Phone video → 3D Gaussian splats</span><a href="#home">Back to top <span aria-hidden="true">↑</span></a></footer>
+        </div>
+      </div>
+    </section>
+
     <canvas id="viewport" tabindex="0" aria-label="3D walkthrough viewport"></canvas>
+    <div id="lobby-backdrop" class="lobby-backdrop" aria-hidden="true"><img id="lobby-backdrop-img" alt="" /></div>
 
     <header class="brand glass" aria-label="Model information">
-      <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32"><path d="M16 3l3.4 8.1L28 12.3l-6.5 5.7 2 8.6L16 22l-7.5 4.6 2-8.6L4 12.3l8.6-1.2z" /></svg>
-      </div>
+      <button id="btn-home" class="brand-mark" type="button" aria-label="Back to all spaces" title="All spaces" disabled>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l3.4 8.1L28 12.3l-6.5 5.7 2 8.6L16 22l-7.5 4.6 2-8.6L4 12.3l8.6-1.2z" /></svg>
+      </button>
       <div>
         <div class="brand-name">StarDust<span class="brand-tag">SPACES, REIMAGINED</span></div>
         <div class="brand-model"><span id="model-name">Loading…</span><span id="provenance" class="badge" hidden></span></div>
@@ -26,13 +114,14 @@
     </header>
     <div class="top-actions glass"><span class="live-label"><i></i> LIVE 3D EXPERIENCE</span><button id="btn-rooms" class="text-btn rooms-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="room-menu" hidden><span class="rooms-dot" aria-hidden="true"></span><span id="rooms-current">Rooms</span> <span aria-hidden="true">▾</span></button><button id="btn-share" class="text-btn" type="button">Share space ↗</button><button id="btn-help" class="text-btn" type="button" aria-label="Open walkthrough help">?</button></div>
 
-    <section id="room-menu" class="room-menu glass" aria-label="Switch room" hidden><span class="eyebrow">SWITCH ROOM</span><div id="room-menu-list" class="room-list"></div></section>
+    <section id="room-menu" class="room-menu glass" aria-label="Switch room" hidden><span class="eyebrow">SWITCH ROOM</span><div id="room-menu-list" class="room-list"></div><button id="menu-gallery" class="room-menu-all" type="button">All spaces in the gallery <span aria-hidden="true">↗</span></button></section>
 
     <!-- Loading / start / paused overlay -->
-    <section id="overlay" class="overlay" role="region" aria-labelledby="overlay-title">
+    <section id="overlay" class="overlay" role="region" aria-labelledby="overlay-title" data-spotlight>
       <div class="card">
         <div class="intro-copy">
-        <p class="eyebrow"><span></span> A REAL SPACE. A NEW WAY TO SEE IT.</p>
+        <button id="btn-gallery" class="lobby-back" type="button" hidden><span aria-hidden="true">←</span> All spaces</button>
+        <p class="eyebrow"><span></span> <b id="lobby-kicker">A REAL SPACE. A NEW WAY TO SEE IT.</b></p>
         <h1 id="overlay-title">Some spaces deserve<br/>a <em>closer look.</em></h1>
         <p id="overlay-sub" class="sub">An ordinary room, captured on a phone. Step into its digital twin and make yourself at home.</p>
         <div class="experience-tags"><span>✦ Real-world capture</span><span>↗ No installation</span></div>
@@ -45,7 +134,7 @@
         <div id="error" class="error" role="alert" hidden>
           <strong id="error-title">Could not load the room</strong>
           <p id="error-detail"></p>
-          <button id="retry" class="btn ghost" type="button">Retry</button>
+          <div class="row"><button id="retry" class="btn ghost" type="button">Retry</button><button id="error-gallery" class="btn ghost" type="button" hidden>All spaces</button></div>
         </div>
 
         <p id="touch-note" class="touch-note" hidden>Drag to look around. Use the on-screen arrows to move through the room.</p>
@@ -162,6 +251,6 @@
     </aside>
 
     <noscript><div class="noscript">This walkthrough needs JavaScript and WebGL 2.</div></noscript>
-    <script type="module" src="./main.js"></script>
+    <script type="module" src="./boot.js"></script>
   </body>
 </html>

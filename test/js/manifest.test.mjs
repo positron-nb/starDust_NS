@@ -1,7 +1,7 @@
 // Unit tests for manifest validation and walk-area geometry: `npm test` (node --test).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import {
@@ -24,10 +24,20 @@ test("space library: every space opens a valid manifest whose files all exist", 
   assert.equal(new Set(spaces.map((s) => s.id)).size, spaces.length, "space ids are unique");
   for (const space of spaces) {
     assert.ok(space.id && space.name && space.manifest && space.cover, `${space.id}: id, name, manifest and cover are required`);
+    assert.match(space.id, /^[a-z0-9-]+$/, `${space.id}: ids are used in ?space= links`);
+    // Optional gallery metadata: shown only when present, so whatever is present must be well formed.
+    for (const field of ["kind", "category", "tagline", "description", "capture", "summary"]) {
+      if (field in space) assert.ok(typeof space[field] === "string" && space[field].trim(), `${space.id}: ${field} must be a non-empty string`);
+    }
+    if ("captured" in space) assert.match(space.captured, /^\d{4}-\d{2}-\d{2}$/, `${space.id}: captured is YYYY-MM-DD`);
+    if ("gaussians" in space) assert.ok(Number.isInteger(space.gaussians) && space.gaussians > 0, `${space.id}: gaussians`);
     const { manifest, errors } = validateManifest(JSON.parse(readFileSync(join(root, "public", space.manifest), "utf8")));
     assert.deepEqual(errors, [], `${space.id}: ${errors.join("; ")}`);
     for (const file of [manifest.file, manifest.nav, manifest.pois, manifest.views, space.cover].filter(Boolean)) {
       assert.ok(existsSync(join(root, "public", file)), `${space.id}: missing ${file}`);
+    }
+    if ("modelBytes" in space) {
+      assert.equal(space.modelBytes, statSync(join(root, "public", manifest.file)).size, `${space.id}: modelBytes must match ${manifest.file}`);
     }
     if (manifest.views) {
       for (const view of JSON.parse(readFileSync(join(root, "public", manifest.views), "utf8")).views) {
