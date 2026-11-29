@@ -60,7 +60,7 @@
   </table>
 
   <h2>Summary</h2>
-  <p>StarDust turns ordinary smartphone videos of our own hostel rooms into a photorealistic 3D space in the browser. The current release covers <b>room2</b>, a furnished hostel room of about <span class="todo">TODO m² (tape)</span>, reconstructed from one 15-minute 4K video. <span class="todo">TODO: add the corridor and second room once captured.</span> In the browser you walk with WASD and the mouse, see your position on a floor map, click or aim at labelled places (beds, desks, door, wardrobe and five more), search for them in plain words ("almirah", "hoodie") and follow a route on the floor that goes around furniture. <b>Approach: hybrid.</b> A 3D Gaussian Splatting model gives the photorealistic view. A walkable-floor grid derived from the same splats gives collision and path planning. Hardware: one Android phone and one laptop (RTX 5060 Laptop GPU, 8 GB). No cloud GPU is used for the current model.</p>
+  <p>StarDust turns ordinary smartphone videos of our own hostel rooms into a photorealistic 3D space in the browser. The current release covers <b>two complete rooms</b>, each reconstructed from one 4K video and listed in a space library: <b>room2</b>, a furnished two-bed hostel room (15-minute video), and <b>room3</b>, an empty 4-seater room under construction (12-minute video, ≈ 20.7 m² of free floor). In the browser you walk with WASD and the mouse, see your position on a floor map, click or aim at labelled places (beds, desks, door, wardrobe and five more), search for them in plain words ("almirah", "hoodie") and follow a route on the floor that goes around furniture. <b>Approach: hybrid.</b> A 3D Gaussian Splatting model gives the photorealistic view. A walkable-floor grid derived from the same splats gives collision and path planning. Hardware: one Android phone and one laptop (RTX 5060 Laptop GPU, 8 GB). No cloud GPU is used for the current model.</p>
 
   <h2>Architecture</h2>
   <svg viewBox="0 0 720 196" width="100%" role="img" aria-label="Pipeline from capture to web app">
@@ -89,7 +89,7 @@
   <p class="small">Fig. 1. System architecture. Gold boxes are our own code or procedure; grey boxes are open-source tools run as-is behind our own scripts.</p>
 
   <h2>Data declaration</h2>
-  <p>All data was captured by our team, in our own hostel room, on 30 Oct 2026, with an Android phone (<span class="todo">TODO model</span>): one unedited video, 15 min 1 s, 3840×2160 at 30 fps (HEVC, 10.8 GB), from which 1,803 frames were extracted and 1,486 passed our quality gate. <span class="todo">TODO: add the corridor and second-room videos.</span> All raw files are in the <code>raw_capture/</code> folder with one row each in <code>capture_log.csv</code>. <b>No public dataset, pre-trained reconstruction, third-party capture or AI-generated geometry is used.</b></p>
+  <p>All data was captured by our team in our own hostel with an Android phone (<span class="todo">TODO model</span>), as unedited 3840×2160, 30 fps HEVC videos: <b>room2</b> on 30 Oct 2026 (15 min 1 s, 10.8 GB; 1,803 frames extracted, 1,486 passed our quality gate) and <b>room3</b> on 29 Nov 2026 at night under the room's tube lights (12 min 1 s, 8.1 GB; 902 frames extracted, 575 passed). All raw files are in the <code>raw_capture/</code> folder with one row each in <code>capture_log.csv</code>. <b>No public dataset, pre-trained reconstruction, third-party capture or AI-generated geometry is used.</b></p>
   <div class="foot">Page 1 of 5</div>
 </section>
 
@@ -159,11 +159,11 @@
   <ol>
     <li><b>Frames</b> (<code>extract_frames.py</code>, own). Decode at 6 fps, keep the sharpest of every 3 (variance of the Laplacian), resize to 1600 px wide. room2: 15:01 video → 5,409 candidates → 1,803 frames (882 s).</li>
     <li><b>Quality gate</b> (<code>check_images.py</code>, own). Rejects blur (below max(40, 0.35 × median sharpness)), bad exposure, low texture and near-duplicates (dHash); the run stops if fewer than 40 frames remain. room2: 1,486 kept, 317 rejected.</li>
-    <li><b>Camera poses</b> (COLMAP 4.2.1 CUDA via <code>colmap_gpu.ps1</code>, own wrapper). SIFT (8,192 features), exhaustive GPU matching, incremental mapping, OPENCV camera. room2: <b>1,474 of 1,486 frames registered (99.2 %)</b>, 326,511 points, 0.65 px mean reprojection error. <i>What failed:</i> COLMAP on Colab's CPU with sequential matching registered only 67 % of an earlier capture; exhaustive matching on the laptop GPU recovered 99 %.</li>
+    <li><b>Camera poses</b> (COLMAP 4.2.1 CUDA via <code>colmap_gpu.ps1</code>, own wrapper). SIFT (8,192 features), exhaustive GPU matching, incremental mapping, OPENCV camera. room2: <b>1,474 of 1,486 frames registered (99.2 %)</b>, 326,511 points, 0.65 px mean reprojection error. <i>What failed:</i> COLMAP on Colab's CPU with sequential matching registered only 67 % of an earlier capture; exhaustive matching on the laptop GPU recovered 99 %, but incremental mapping took 13.9 h. For room3 we switched to COLMAP's global mapper: 574 of 575 frames (99.8 %) in 12.5 min.</li>
     <li><b>Gaussian splats</b> (nerfstudio 1.1.5 Splatfacto with gsplat 1.4.0, through our <code>train_file_backed.py</code>). All 1,474 frames at 1600×900, 60,000 steps, with camera-pose refinement (SO3xR3), a bilateral grid for per-frame exposure, anti-aliased rasterisation and scale regularisation. <i>What failed:</i> the stock data loader keeps every decoded image pinned in RAM, too much for 1,474 full-resolution frames on a 16 GB laptop; our launcher keeps the same lossless images in memory-mapped files. Free Colab T4 sessions disconnected mid-training, so we moved training to the laptop.</li>
     <li><b>Visual quality.</b> Sharpest-frame selection and the blur gate reduce smear; exposure correction and anti-aliasing removed the colour blotches on walls and the desk (compared at three saved views); a low-opacity filter drops weak Gaussians at export. Not yet done: depth or plane priors for blank walls.</li>
     <li><b>Export and compression.</b> <code>ns-export</code> → PLY (1,322,884 Gaussians, SH degree 3, 328 MB) → <code>splat-transform</code> SPZ (25.3 MB, 4.4 s).</li>
-    <li><b>Scale and floor</b> (<code>calibrate_from_poses.py</code>, own). Applies nerfstudio's saved transform to the COLMAP poses, sets metric scale from the 1.3 m median camera height, takes the floor from the splat height distribution, and builds the walk outline from the camera path.</li>
+    <li><b>Scale and floor</b> (<code>calibrate_from_poses.py</code>, own). Applies nerfstudio's saved transform to the COLMAP poses, sets metric scale from the 1.3 m median camera height, takes the floor from the splat height distribution, and builds the walk outline from the camera path. <i>What failed:</i> in room3 the floor came out tilted by 3.5° and the camera-height rule implied a 6 m ceiling, so most of the floor became "obstacle". We added a RANSAC floor-plane fit that levels the model, and took the scale from the room's 4-foot (1.2 m) tube light measured in the model (3.21 m per unit). Cross-checks: ceiling 3.56 m, bucket 0.22 m, camera 1.56 m.</li>
     <li><b>Several rooms.</b> Each room or corridor is reconstructed as its own model with its own manifest, POIs and floor grid. A space library (<code>spaces.json</code>) lists them, and the ‹ › switcher on the landing page moves between them. The rooms are not merged into one model yet.</li>
   </ol>
 
@@ -193,21 +193,21 @@
   <h3>Results (measured numbers only)</h3>
   <table>
     <tr><th>Metric</th><th>Value</th><th>How measured</th></tr>
-    <tr><td>Coverage</td><td>1 room (room2), ≈ <span class="todo">TODO</span> m², 1 floor. <span class="todo">TODO: corridor + second room</span></td><td>Tape measure; model floor grid</td></tr>
-    <tr><td>Registration</td><td>1,474 / 1,486 frames (99.2 %), 0.65 px reprojection error</td><td>COLMAP model analyser</td></tr>
-    <tr><td>Scale error</td><td><span class="todo">TODO</span> (mean, max over <span class="todo">N</span> distances)</td><td>Model distances vs tape measure (desk, door, wall to wall)</td></tr>
+    <tr><td>Coverage</td><td>2 complete rooms, 1 floor: room2 (walkable floor 1.57 m² between two beds, desks and a wardrobe) and room3 (walkable floor 20.7 m²)</td><td>Walkable cells of each floor grid</td></tr>
+    <tr><td>Registration</td><td>room2: 1,474 / 1,486 frames (99.2 %), 0.65 px. room3: 574 / 575 (99.8 %), 0.67 px</td><td>COLMAP model analyser</td></tr>
+    <tr><td>Scale</td><td>room3: 1.2 m tube light → 3.21 m/unit; gives ceiling 3.56 m, camera 1.56 m, bucket 0.22 m. room2: tape check <span class="todo">TODO</span></td><td>Points picked in the model with <code>poi_anchor.py</code>; the same tube end found from two frames agrees within 1 cm</td></tr>
     <tr><td>Image quality</td><td>No held-out score: all frames were used for training. Old vs new settings compared visually at 3 saved views</td><td>Renders at 2160×1350</td></tr>
-    <tr><td>Processing time</td><td>Frame extraction 14.7 min; COLMAP: features 50 s, exhaustive matching 2.1 h, mapping 13.9 h; training ≈ 3.4 h (0.2 s/step); export 3 min; SPZ 4.4 s; floor grid <span class="todo">TODO s</span></td><td>Script timers and logs; RTX 5060 Laptop 8 GB, Ryzen 9 270, 16 GB RAM, WSL2</td></tr>
-    <tr><td>Model size</td><td>1,322,884 Gaussians, SPZ 25.3 MB (PLY 328 MB, 13× smaller)</td><td>File sizes</td></tr>
+    <tr><td>Processing time</td><td>room2: frames 14.7 min; COLMAP matching 2.1 h + incremental mapping 13.9 h; training 60k steps ≈ 3.4 h. room3: COLMAP 12.5 min (global mapper); training 30k steps ≈ 1 h; export &lt; 1 min; SPZ 1.3 s</td><td>Script timers and logs; RTX 5060 Laptop 8 GB, Ryzen 9 270, 16 GB RAM, WSL2</td></tr>
+    <tr><td>Model size</td><td>room2: 1,322,884 Gaussians, SPZ 25.3 MB. room3: 405,560 Gaussians, SPZ 6.9 MB</td><td>File sizes</td></tr>
     <tr><td>Web performance</td><td>First load <span class="todo">TODO s</span>; <span class="todo">TODO</span> fps (laptop, Chrome, 1920×1080)</td><td>Viewer HUD (<code>I</code>): load time and FPS over a 60 s walk</td></tr>
-    <tr><td>Pathfinding</td><td>72 / 72 POI pairs reached; every POI reachable from the start; every route segment stays on walkable cells</td><td><code>npm test</code> (<code>test/js/nav.test.mjs</code>), 40 JS + 13 Python tests passing</td></tr>
+    <tr><td>Pathfinding</td><td>Both rooms: 72 / 72 POI pairs reached (9 POIs each); every POI reachable from the start; every route segment stays on walkable cells</td><td><code>npm test</code> (<code>test/js/nav.test.mjs</code>), 42 JS + 16 Python tests passing</td></tr>
   </table>
 
   <h3>Limitations</h3>
   <ul>
     <li><b>Heights not filmed.</b> room2's frames span 0.86–1.62 m, so raising the eye above about 1.6 m shows overlapping ghosts (around the door and the clothes on the grey bed). New captures add a high pass.</li>
     <li><b>Rooms are separate models</b> joined by a space switcher, not one merged model; there is no stairs or second floor.</li>
-    <li>Scale comes from an assumed 1.3 m camera height and is only checked, not fixed, by tape measurements.</li>
+    <li>Scale comes from an assumed 1.3 m camera height (room2) or a standard 1.2 m tube light (room3), not from a tape-measured reference.</li>
     <li>The view through the window and plain white walls are blurrier; COLMAP mapping is slow (13.9 h) with exhaustive matching on 1,486 frames.</li>
     <li>POIs are tagged by hand; nothing is detected automatically.</li>
   </ul>
@@ -255,12 +255,13 @@
           <li><b>Frame selection and quality gate</b> (<code>scripts/extract_frames.py</code>, <code>scripts/check_images.py</code>)</li>
           <li><b>Reconstruction drivers</b> with fail-fast gates and metrics (<code>run_reconstruction.ps1/.sh</code>, <code>colmap_gpu.ps1</code>)</li>
           <li><b>Memory-mapped training launcher</b> for a 16 GB laptop (<code>scripts/train_file_backed.py</code>)</li>
-          <li><b>Calibration from camera poses</b>: metric scale, floor, walk outline, start pose (<code>scripts/calibrate_from_poses.py</code>)</li>
+          <li><b>Calibration from camera poses</b>: metric scale, RANSAC floor levelling, walk outline, start pose (<code>scripts/calibrate_from_poses.py</code>)</li>
+          <li><b>POI anchoring and saved views from capture frames</b> (<code>scripts/poi_anchor.py</code>, <code>scripts/make_views.py</code>)</li>
           <li><b>Walkable-floor grid from splats</b> with floater rejection (<code>scripts/build_navgrid.py</code>)</li>
           <li><b>A* routing, clearance, collision and search</b> (<code>app/nav.js</code>)</li>
           <li><b>POI labels, aim picking, cards, route ribbon, replanning, glide and auto-walk</b> (<code>app/guide.js</code>, <code>*.pois.json</code>)</li>
           <li><b>Viewer</b>: walk controller, manifest validation, minimap, saved views, space library, glass UI and pointer effects (<code>app/main.js</code>, <code>app/manifest.js</code>, <code>app/fx.js</code>, <code>app/style.css</code>)</li>
-          <li><b>Tests</b>: 40 JS and 13 Python tests, including all POI-to-POI routes (<code>test/</code>)</li>
+          <li><b>Tests</b>: 42 JS and 16 Python tests, including all POI-to-POI routes in every room (<code>test/</code>)</li>
         </ul>
       </td>
     </tr>

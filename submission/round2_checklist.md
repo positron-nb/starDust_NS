@@ -21,7 +21,7 @@ Source: the organisers' Round 2 submission guidelines and their sample Drive fol
 | GitHub repo **public**, `GITHUB_REPO` pointing to the Round 2 branch | Branch done; **repo still private** | `round2` = `main` at `90fe310` (pushed 27 Nov). The team switches visibility to public. |
 | README with setup steps, a dependency file, sample data in a test folder, credits, no API keys | Done | `README.md`, `package.json`, `requirements.txt`, `test/sample_data/synthetic_room.ply`, `references.md`; secret scan found nothing |
 | Own space only; no public datasets, pre-trained scenes or AI-generated models | Done | Declared on abstract page 1 |
-| **Complete rooms (multiple rooms/floors), not single objects** | **At risk: only one room so far** | The team is recording a corridor and a second room. Each becomes its own space in the library. |
+| **Complete rooms (multiple rooms/floors), not single objects** | Done: 2 rooms, 1 floor | room2 (furnished two-bed room) and room3 (under-construction 4-seater room, added 30 Nov), each its own space in the library with POIs, search and navigation. No corridor video. |
 | Abstract, code, video and demo show the same implementation | Pending | Fill in the final commit on abstract page 5 after the last change |
 | Only tools that allow commercial use, all credited | Done | `references.md`. Vercel Hobby is non-commercial hosting; this is disclosed. |
 
