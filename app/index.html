@@ -24,7 +24,9 @@
         <div class="brand-model"><span id="model-name">Loading…</span><span id="provenance" class="badge" hidden></span></div>
       </div>
     </header>
-    <div class="top-actions glass"><span class="live-label"><i></i> LIVE 3D EXPERIENCE</span><button id="btn-share" class="text-btn" type="button">Share space ↗</button><button id="btn-help" class="text-btn" type="button" aria-label="Open walkthrough help">?</button></div>
+    <div class="top-actions glass"><span class="live-label"><i></i> LIVE 3D EXPERIENCE</span><button id="btn-rooms" class="text-btn rooms-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="room-menu" hidden><span class="rooms-dot" aria-hidden="true"></span><span id="rooms-current">Rooms</span> <span aria-hidden="true">▾</span></button><button id="btn-share" class="text-btn" type="button">Share space ↗</button><button id="btn-help" class="text-btn" type="button" aria-label="Open walkthrough help">?</button></div>
+
+    <section id="room-menu" class="room-menu glass" aria-label="Switch room" hidden><span class="eyebrow">SWITCH ROOM</span><div id="room-menu-list" class="room-list"></div></section>
 
     <!-- Loading / start / paused overlay -->
     <section id="overlay" class="overlay" role="region" aria-labelledby="overlay-title">
@@ -63,6 +65,7 @@
         <div class="intro-visual glass" data-tilt>
           <div class="visual-caption"><span>THE SPACE COLLECTION</span><span class="space-switch"><button id="space-prev" type="button" aria-label="Previous space" hidden>‹</button><span id="space-count">01 / 01</span><button id="space-next" type="button" aria-label="Next space" hidden>›</button></span></div>
           <img id="hero-preview" src="/images/room2-view-0.jpg" alt="Room2 reconstructed window wall and workspace" />
+          <div id="room-list" class="room-list" aria-label="Choose a room" hidden></div>
           <div class="visual-footer"><div><span class="eyebrow">CAPTURED, NOT MODELLED</span><h2>A familiar place.<br/>An unfamiliar perspective.</h2></div><span class="visual-star" aria-hidden="true">✦</span></div>
           <div class="visual-note"><span><i></i> 3D Gaussian Splatting</span><span id="space-kind">Room 02 · Indoor</span></div>
         </div>

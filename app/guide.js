@@ -107,7 +107,9 @@ export function createGuide({ THREE, scene, camera, canvas, state, toast, applyL
   }
 
   // ---------- Loading ----------
+  let loadToken = 0; // a newer load (another room picked meanwhile) wins over an older one
   async function load(manifest, baseUrl) {
+    const token = ++loadToken;
     clear();
     if (!manifest.nav && !manifest.pois) return;
     const get = async (path) => {
@@ -115,12 +117,15 @@ export function createGuide({ THREE, scene, camera, canvas, state, toast, applyL
       if (!res.ok || (res.headers.get("content-type") || "").includes("text/html")) throw new Error(`${path}: HTTP ${res.status}`);
       return res.json();
     };
+    let grid = null, pois = [];
     try {
-      if (manifest.nav) guide.grid = decodeNavGrid(await get(manifest.nav));
+      if (manifest.nav) grid = decodeNavGrid(await get(manifest.nav));
     } catch (err) { console.warn("[stardust] navigation grid unavailable:", err.message); }
     try {
-      if (manifest.pois) guide.pois = (await get(manifest.pois)).pois.filter((p) => p.id && p.name && Array.isArray(p.anchor) && p.anchor.length === 3);
+      if (manifest.pois) pois = (await get(manifest.pois)).pois.filter((p) => p.id && p.name && Array.isArray(p.anchor) && p.anchor.length === 3);
     } catch (err) { console.warn("[stardust] points of interest unavailable:", err.message); }
+    if (token !== loadToken) return;
+    guide.grid = grid; guide.pois = pois;
     buildLabels();
     renderResults("");
     document.body.classList.toggle("has-guide", guide.pois.length > 0);

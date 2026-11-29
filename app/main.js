@@ -89,7 +89,6 @@ ui.canvas.addEventListener("webglcontextlost", (e) => {
 // ---------- Loading ----------
 async function boot() {
   ui.touchNote.hidden = !TOUCH_ONLY;
-  setLoading("Fetching scene manifest…", null);
   ui.error.hidden = true;
   ui.start.disabled = true;
   if (!params.get("manifest")) {
@@ -98,6 +97,19 @@ async function boot() {
     spaceIndex = spaces.length ? Math.max(0, spaces.findIndex((s) => s.id === wanted)) : -1;
     if (spaceIndex >= 0) MANIFEST_URL = spaces[spaceIndex].manifest;
   }
+  renderSpaces();
+  return loadScene();
+}
+
+// Loads MANIFEST_URL and its model. Picking another room while this runs starts a newer load;
+// the older one then stops quietly instead of reporting the aborted download as an error.
+let sceneToken = 0;
+async function loadScene() {
+  const token = ++sceneToken;
+  const stale = () => token !== sceneToken;
+  setLoading("Fetching scene manifest…", null);
+  ui.error.hidden = true;
+  ui.start.disabled = true;
   try {
     const res = await fetch(MANIFEST_URL, { cache: "no-cache" });
     if (!res.ok) throw new LoadError(`Manifest ${MANIFEST_URL} returned HTTP ${res.status}.`);
@@ -108,14 +120,18 @@ async function boot() {
     try { raw = await res.json(); } catch (e) { throw new LoadError(`${MANIFEST_URL} is not valid JSON: ${e.message}`); }
     const { manifest, errors, warnings } = validateManifest(raw);
     for (const w of warnings) console.warn(`[stardust] manifest: ${w}`);
+    if (stale()) return;
     if (errors.length) {
       return fail("Scene manifest is invalid", new LoadError(`${MANIFEST_URL}: ${errors.join("; ")}`));
     }
     state.manifest = manifest;
   } catch (err) {
+    if (stale()) return;
     return fail("Scene manifest missing", err);
   }
-  roomViews = await loadViews(state.manifest);
+  const views = await loadViews(state.manifest);
+  if (stale()) return;
+  roomViews = views;
   showModelInfo();
   applyTransform();
   resetCamera();
@@ -124,14 +140,17 @@ async function boot() {
   let bytes;
   try {
     bytes = await fetchWithProgress(state.manifest.file, (loaded, total) => {
+      if (stale()) return;
       const mb = (loaded / 2 ** 20).toFixed(1);
       if (total) setLoading(`Downloading model · ${mb} / ${(total / 2 ** 20).toFixed(1)} MB`, loaded / total);
       else setLoading(`Downloading model · ${mb} MB`, null);
     });
   } catch (err) {
+    if (stale()) return;
     return fail("Model file could not be downloaded", err);
   }
-  if (await decodeModel(bytes, state.manifest.file.split("/").pop(), t0)) finishLoad();
+  if (stale()) return;
+  if (await decodeModel(bytes, state.manifest.file.split("/").pop(), t0) && !stale()) finishLoad();
 }
 
 // The space library is optional: without it the viewer opens models/manifest.json as before.
@@ -235,6 +254,7 @@ async function openLocalFile(file) {
     return;
   }
   if (document.pointerLockElement) document.exitPointerLock();
+  sceneToken++; // a library room still loading must not replace the local file
   state.download?.abort();
   state.keys.clear();
   state.loaded = false;
@@ -823,7 +843,7 @@ function configureExperience() {
   const showVisual = available || spaces.length > 1 || !!spaces[spaceIndex]?.cover;
   document.querySelector(".intro-visual").hidden = !showVisual;
   document.querySelector(".card").classList.toggle("single", !showVisual);
-  renderSpaceSwitch();
+  renderSpaces();
   document.querySelector(".experience-tags span").textContent = state.manifest.provenance === "reconstruction" ? "✦ Real-world capture" : state.manifest.provenance === "local" ? "✦ Your own model" : "✦ Synthetic test scene";
   const list = $("view-list");
   list.replaceChildren();
@@ -848,29 +868,94 @@ function configureExperience() {
   setupRoomMap();
 }
 
-// Landing panel: cover, label and ‹ › switcher of the space library.
-function renderSpaceSwitch() {
+// ---------- Space library: room cards on the landing page and a Rooms menu in the top bar ----------
+function roomTile(space, index) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "room-tile";
+  button.setAttribute("aria-pressed", String(index === spaceIndex));
+  if (space.cover) {
+    const image = document.createElement("img");
+    image.src = space.cover;
+    image.alt = "";
+    button.append(image);
+  }
+  const meta = document.createElement("span");
+  meta.className = "room-meta";
+  const name = document.createElement("b");
+  name.textContent = space.name;
+  const kind = document.createElement("small");
+  kind.textContent = space.kind || "";
+  meta.append(name, kind);
+  const badge = document.createElement("span");
+  badge.className = "room-state";
+  badge.textContent = index === spaceIndex ? "Viewing" : "Open →";
+  button.append(meta, badge);
+  button.addEventListener("click", () => switchSpace(index));
+  return button;
+}
+
+function renderSpaces() {
   const space = spaces[spaceIndex];
+  const many = spaces.length > 1;
   const pad = (n) => String(n).padStart(2, "0");
-  $("space-prev").hidden = $("space-next").hidden = spaces.length < 2;
+  $("space-prev").hidden = $("space-next").hidden = !many;
   $("space-count").textContent = space ? `${pad(spaceIndex + 1)} / ${pad(spaces.length)}` : "01 / 01";
+  document.querySelector(".intro-visual").classList.toggle("has-rooms", many);
+  $("room-list").hidden = !many;
+  $("room-list").replaceChildren(...(many ? spaces.map(roomTile) : []));
+  $("room-menu-list").replaceChildren(...(many ? spaces.map(roomTile) : []));
+  $("btn-rooms").hidden = !many;
   if (!space) return;
+  $("rooms-current").textContent = space.name;
   $("hero-preview").hidden = !space.cover;
   if (space.cover) $("hero-preview").src = space.cover;
   $("hero-preview").alt = `${space.name}: preview of the reconstruction`;
   $("space-kind").textContent = space.kind || space.name;
 }
 
-function openSpace(step) {
-  const next = spaces[(spaceIndex + step + spaces.length) % spaces.length];
-  if (!next) return;
+// Opens another room in place: the page stays, only the model, views, places and floor grid change.
+// The address bar follows (?space=<id>) so a reload or a shared link opens the same room.
+function switchSpace(index) {
+  if (!spaces.length) return;
+  const next = (index + spaces.length) % spaces.length;
+  setRoomMenu(false);
+  if (next === spaceIndex) return;
+  spaceIndex = next;
+  MANIFEST_URL = spaces[next].manifest;
+  for (const name of ["manifest", "view", "poi", "calibrate"]) params.delete(name);
   const url = new URL(location.href);
   for (const name of ["manifest", "view", "poi", "calibrate"]) url.searchParams.delete(name);
-  url.searchParams.set("space", next.id);
-  location.href = url.href;
+  url.searchParams.set("space", spaces[next].id);
+  history.replaceState(null, "", url);
+  if (document.pointerLockElement) document.exitPointerLock();
+  stopHighlights();
+  state.keys.clear();
+  state.loaded = false;
+  guide.load({}, location.href); // clears the previous room's labels, route and grid
+  setMode("loading");
+  showOverlay();
+  ui.title.innerHTML = "Some spaces deserve<br/>a <em>closer look.</em>";
+  ui.start.innerHTML = 'Step inside <span aria-hidden="true">↗</span>';
+  renderSpaces();
+  loadScene();
 }
-$("space-prev").addEventListener("click", () => openSpace(-1));
-$("space-next").addEventListener("click", () => openSpace(1));
+$("space-prev").addEventListener("click", () => switchSpace(spaceIndex - 1));
+$("space-next").addEventListener("click", () => switchSpace(spaceIndex + 1));
+
+function setRoomMenu(open) {
+  $("room-menu").hidden = !open;
+  $("btn-rooms").setAttribute("aria-expanded", String(open));
+}
+$("btn-rooms").addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (document.pointerLockElement) document.exitPointerLock();
+  setRoomMenu($("room-menu").hidden);
+});
+document.addEventListener("click", (e) => {
+  if (!$("room-menu").hidden && !$("room-menu").contains(e.target)) setRoomMenu(false);
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") setRoomMenu(false); });
 
 function applyView(index) {
   if (!hasRoomViews()) return;

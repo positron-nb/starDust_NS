@@ -11,7 +11,8 @@ The pipeline turns an ordinary smartphone video of a real indoor room into a pho
 
 ![room2 walkable floor grid, POIs and planned routes](docs/img/room2_navigation_map.jpg)
 
-- **POI labels.** Nine labelled places sit on the real objects. Click one, or aim at it, for a detail card with walking distance.
+- **Two complete rooms.** Room 02 (a furnished hostel room) and Room 03 (a 4-seater room under construction). Pick a room from the cards on the landing page or from the **Rooms** menu in the top bar. The new room loads in place, without a page reload.
+- **POI labels.** Nine labelled places per room sit on the real objects. Click one, or aim at it, for a detail card with walking distance.
 - **Spatial search.** Press `/` and type `desk`, `exit`, `almirah`… Picking a result turns the view smoothly towards the place.
 - **Obstacle-aware routes.** A* runs on a walkable-floor grid generated from the splats themselves. Routes keep off beds, desks and walls, are drawn as animated floor arrows to a beacon, and replan as you move.
 - **Guided movement.** Auto-walk (`T`) and an eased glide (`J`) follow the same floor route. Free walking collides with furniture and slides along it, like a first-person game.
