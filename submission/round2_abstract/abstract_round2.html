@@ -53,10 +53,10 @@
     <tr><th>Team ID</th><td colspan="3"><b>TM-AFF7A2B2207</b></td></tr>
     <tr><th>Team name</th><td colspan="3"><b>StarDust</b></td></tr>
     <tr><th>Member</th><th>College</th><th>Current year &amp; programme</th><th>Role</th></tr>
-    <tr><td><b>Abhishek Kumar Singh</b> (team lead)</td><td><span class="todo">TODO college</span></td><td><span class="todo">TODO year, programme</span></td><td><span class="todo">TODO role</span></td></tr>
-    <tr><td><b>Abhinav Rai</b></td><td><span class="todo">TODO college</span></td><td><span class="todo">TODO year, programme</span></td><td><span class="todo">TODO role</span></td></tr>
-    <tr><td><b>Gaurav Singh Rajpoot</b></td><td><span class="todo">TODO college</span></td><td><span class="todo">TODO year, programme</span></td><td><span class="todo">TODO role</span></td></tr>
-    <tr><td><b>Naman Singh</b></td><td><span class="todo">TODO college</span></td><td><span class="todo">TODO year, programme</span></td><td><span class="todo">TODO role</span></td></tr>
+    <tr><td><b>Abhishek Kumar Singh</b> (team lead)</td><td>MMM University of Technology, Gorakhpur</td><td>2nd year, B.Tech ECE</td><td>Testing, documentation, demo video and abstract</td></tr>
+    <tr><td><b>Abhinav Rai</b></td><td>MMM University of Technology, Gorakhpur</td><td>2nd year, B.Tech ECE</td><td>Room capture, 3D reconstruction pipeline and training (COLMAP, nerfstudio)</td></tr>
+    <tr><td><b>Gaurav Singh Rajpoot</b></td><td>MMM University of Technology, Gorakhpur</td><td>2nd year, B.Tech ECE</td><td>Navigation (floor grid, A* routes) and search</td></tr>
+    <tr><td><b>Naman Singh</b></td><td>MMM University of Technology, Gorakhpur</td><td>2nd year, B.Tech ECE</td><td>Web viewer</td></tr>
   </table>
 
   <h2>Summary</h2>
@@ -89,7 +89,7 @@
   <p class="small">Fig. 1. System architecture. Gold boxes are our own code or procedure; grey boxes are open-source tools run as-is behind our own scripts.</p>
 
   <h2>Data declaration</h2>
-  <p>All data was captured by our team in our own hostel with an Android phone (<span class="todo">TODO model</span>), as unedited 3840×2160, 30 fps HEVC videos: <b>Room 2</b> on 30 Oct 2026 (15 min 1 s, 10.8 GB; 1,803 frames extracted, 1,486 passed our quality gate) and <b>Room 1</b> on 29 Nov 2026 at night under the room's tube lights (12 min 1 s, 8.1 GB; 902 frames extracted, 575 passed). All raw files are in the <code>raw_capture/</code> folder with one row each in <code>capture_log.csv</code>. <b>No public dataset, pre-trained reconstruction, third-party capture or AI-generated geometry is used.</b></p>
+  <p>All data was captured by our team in our own hostel with a Samsung Galaxy S25 (Android 17), as unedited 3840×2160, 30 fps HEVC videos: <b>Room 2</b> on 30 Oct 2026 (15 min 1 s, 10.8 GB; 1,803 frames extracted, 1,486 passed our quality gate) and <b>Room 1</b> on 29 Nov 2026 at night under the room's tube lights (12 min 1 s, 8.7 GB; 902 frames extracted, 575 passed). All raw files are in the <code>raw_capture/</code> folder with one row each in <code>capture_log.csv</code>. <b>No public dataset, pre-trained reconstruction, third-party capture or AI-generated geometry is used.</b></p>
   <div class="foot">Page 1 of 5</div>
 </section>
 
@@ -103,7 +103,7 @@
     <div>
       <h3>Device and camera settings</h3>
       <ul>
-        <li>Any recent Android or iPhone with a ≥ 12 MP main camera; tested on <span class="todo">TODO model</span>. No LiDAR, no extra hardware.</li>
+        <li>Any recent Android or iPhone with a ≥ 12 MP main camera; tested on a Samsung Galaxy S25. No LiDAR, no extra hardware.</li>
         <li><b>Main 1× lens only</b>, no zoom, no lens switching (one camera model for COLMAP).</li>
         <li><b>Video, 4K at 30 fps, landscape</b> for the whole take.</li>
         <li><b>Exposure and focus locked</b> by long-pressing a mid-grey wall; auto-HDR off.</li>
@@ -135,7 +135,7 @@
   <p>Always move sideways while turning (pure rotation gives COLMAP no parallax), and take at least 6 s per 90° of turn. Every corner is seen from at least three positions (b, c, e), every wall from at least two heights, and furniture or an edge is in every frame (never a blank wall alone).</p>
 
   <h3>Capture sequence and file naming</h3>
-  <p>One video per room or corridor. Order: our room → corridor → next room. The corridor video starts inside the doorway of the previous room and ends inside the next one, so neighbouring videos share frames. Files are copied off the phone unedited and named <code>R&lt;nn&gt;_&lt;floor&gt;_&lt;Room&gt;.mp4</code> (e.g. <code>R01_<span class="todo">FL</span>_HostelRoom.mp4</code>); each gets a row in <code>capture_log.csv</code> with the phone's original file name.</p>
+  <p>One video per room or corridor. Order: our room → corridor → next room. The corridor video starts inside the doorway of the previous room and ends inside the next one, so neighbouring videos share frames. Files are copied off the phone unedited and named <code>R&lt;nn&gt;_&lt;floor&gt;_&lt;Room&gt;.mp4</code> (ours: <code>R01_1F_Room1.mp4</code>, <code>R02_1F_Room2.mp4</code>); each gets a row in <code>capture_log.csv</code> with the phone's original file name.</p>
 
   <h3>Floor plan and scale</h3>
   <p>No floor plan was drawn. Metric scale comes from the camera path: the SOP holds the phone at chest height, so the median camera height is set to 1.3 m (<code>scripts/calibrate_from_poses.py</code>). Tape-measured room dimensions are used only to check the scale (page 4).</p>
@@ -195,11 +195,11 @@
     <tr><th>Metric</th><th>Value</th><th>How measured</th></tr>
     <tr><td>Coverage</td><td>2 complete rooms, 1 floor: Room 2 (walkable floor 1.57 m² between two beds, desks and a wardrobe) and Room 1 (walkable floor 20.7 m²)</td><td>Walkable cells of each floor grid</td></tr>
     <tr><td>Registration</td><td>Room 2: 1,474 / 1,486 frames (99.2 %), 0.65 px. Room 1: 574 / 575 (99.8 %), 0.67 px</td><td>COLMAP model analyser</td></tr>
-    <tr><td>Scale</td><td>Room 1: 1.2 m tube light → 3.21 m/unit; gives ceiling 3.56 m, camera 1.56 m, bucket 0.22 m. Room 2: tape check <span class="todo">TODO</span></td><td>Points picked in the model with <code>poi_anchor.py</code>; the same tube end found from two frames agrees within 1 cm</td></tr>
+    <tr><td>Scale</td><td>Room 1: 1.2 m tube light → 3.21 m/unit; gives ceiling 3.56 m, camera 1.56 m, bucket 0.22 m. Room 2: from the 1.3 m median camera height (not tape-checked)</td><td>Points picked in the model with <code>poi_anchor.py</code>; the same tube end found from two frames agrees within 1 cm</td></tr>
     <tr><td>Image quality</td><td>No held-out score: all frames were used for training. Old vs new settings compared visually at 3 saved views</td><td>Renders at 2160×1350</td></tr>
     <tr><td>Processing time</td><td>Room 2: frames 14.7 min; COLMAP matching 2.1 h + incremental mapping 13.9 h; training 60k steps ≈ 3.4 h. Room 1: COLMAP 12.5 min (global mapper); training 30k steps ≈ 1 h; export &lt; 1 min; SPZ 1.3 s</td><td>Script timers and logs; RTX 5060 Laptop 8 GB, Ryzen 9 270, 16 GB RAM, WSL2</td></tr>
     <tr><td>Model size</td><td>Room 2: 1,322,884 Gaussians, SPZ 25.3 MB. Room 1: 405,560 Gaussians, SPZ 7.2 MB</td><td>File sizes</td></tr>
-    <tr><td>Web performance</td><td>First load <span class="todo">TODO s</span>; <span class="todo">TODO</span> fps (laptop, Chrome, 1920×1080)</td><td>Viewer HUD (<code>I</code>): load time and FPS over a 60 s walk</td></tr>
+    <tr><td>Web performance</td><td>Open link → ready to walk: Room 1 3.3 s, Room 2 3.5 s (empty cache; model download and decode 1.2 s / 1.8 s). 120 fps (the frame-rate cap) in both rooms</td><td>Viewer HUD (<code>I</code>) on the live site, 20 s walk per room; Edge (headless) at 1920×1080 on the RTX 5060 laptop</td></tr>
     <tr><td>Pathfinding</td><td>Both rooms: 72 / 72 POI pairs reached (9 POIs each); every POI reachable from the start; every route segment stays on walkable cells</td><td><code>npm test</code> (<code>test/js/nav.test.mjs</code>), 46 JS + 16 Python tests passing</td></tr>
   </table>
 
@@ -269,7 +269,7 @@
   </table>
 
   <h3>Consistency</h3>
-  <div class="key">This abstract, the walkthrough video and the live web app (<a href="https://stardust-ns.vercel.app">stardust-ns.vercel.app</a>) all correspond to repository branch <b>round2</b>, commit <b><span class="todo">TODO final hash</span></b> (<a href="https://github.com/positron-nb/starDust_NS/tree/round2">github.com/positron-nb/starDust_NS/tree/round2</a>).</div>
+  <div class="key">This abstract, the walkthrough video and the live web app (<a href="https://stardust-ns.vercel.app">stardust-ns.vercel.app</a>) all correspond to repository branch <b>round2</b>, commit <b>37815f8</b> (<a href="https://github.com/positron-nb/starDust_NS/tree/round2">github.com/positron-nb/starDust_NS/tree/round2</a>).</div>
   <div class="foot">Page 5 of 5</div>
 </section>
 

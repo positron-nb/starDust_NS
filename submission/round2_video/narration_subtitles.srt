@@ -1,0 +1,131 @@
+1
+00:00:00,350 --> 00:00:08,870
+We are Team StarDust. We turn one phone video of a room into a 3D space you can walk through.
+
+2
+00:00:09,120 --> 00:00:22,130
+First, capture. Each room is filmed on a phone by a fixed procedure: main lens, exposure and focus locked, slow loops along the walls, and a pause at each corner.
+
+3
+00:00:22,380 --> 00:00:32,400
+This is the raw Room 2 video at ten times speed: slow loops past the clothes, the desks, both beds and the window.
+
+4
+00:00:32,650 --> 00:00:42,430
+Room 1, the empty room, was filmed at night, with a low pass for the floor and a high pass for the ceiling.
+
+5
+00:00:42,920 --> 00:00:49,930
+Both videos are kept unedited, named by room and floor, and logged in a CSV file.
+
+6
+00:00:50,180 --> 00:01:04,520
+Our scripts keep the sharpest frames. COLMAP finds the camera poses, nerfstudio trains the Gaussian splats, and our code levels the floor, sets the scale and builds a floor grid.
+
+7
+00:01:04,950 --> 00:01:15,430
+Over 99 percent of the frames got a camera pose. Room 2 is 1.3 million Gaussians, Room 1 about 400 thousand.
+
+8
+00:01:16,720 --> 00:01:25,730
+Same video, sharper settings: pose refinement, exposure correction and anti-aliasing removed the colour blotches on the left.
+
+9
+00:01:25,980 --> 00:01:34,720
+Every tool we use is open source and allows commercial use: COLMAP, nerfstudio, gsplat, three.js and Spark.
+
+10
+00:01:36,250 --> 00:01:48,770
+What we wrote ourselves: the capture procedure, quality gate, training launcher, calibration, the walkable floor grid, A-star routing, labels, search, and the whole web viewer, with 62 tests.
+
+11
+00:01:49,020 --> 00:01:52,690
+Now the final model, live on the web.
+
+12
+00:01:53,280 --> 00:02:00,880
+This is our live site, stardust-ns dot vercel dot app. The front page shows both rooms.
+
+13
+00:02:04,240 --> 00:02:07,510
+I open Room 1 and step inside.
+
+14
+00:02:09,080 --> 00:02:14,590
+I walk with W A S D and look around with the mouse.
+
+15
+00:02:15,030 --> 00:02:21,000
+The minimap in the corner shows where I am and which way I face.
+
+16
+00:02:24,690 --> 00:02:29,590
+Labels mark the wardrobe, the windows and the tube light.
+
+17
+00:02:30,620 --> 00:02:36,710
+From the Rooms menu, I switch to Room 2 without reloading the page.
+
+18
+00:02:38,100 --> 00:02:42,110
+Room 2 is a furnished two-seater hostel room.
+
+19
+00:02:42,650 --> 00:02:52,400
+Same controls here. It is a tight space between two beds, with a desk under the window and clothes on the walls.
+
+20
+00:02:56,150 --> 00:03:00,650
+Every place is a label anchored on the real object.
+
+21
+00:03:03,640 --> 00:03:08,110
+When I aim the crosshair at one, it is named,
+
+22
+00:03:08,520 --> 00:03:18,170
+and a click opens a card with its name, category, description and walking distance. Here the window, and here the grey bed.
+
+23
+00:03:18,420 --> 00:03:20,720
+Search works in plain words.
+
+24
+00:03:20,770 --> 00:03:23,470
+Hoodie finds the jacket hooks,
+
+25
+00:03:23,690 --> 00:03:25,770
+exit finds the door,
+
+26
+00:03:26,850 --> 00:03:29,240
+almirah finds the wardrobe.
+
+27
+00:03:29,810 --> 00:03:31,990
+Fan finds the window desk.
+
+28
+00:03:32,040 --> 00:03:34,120
+Enter plans a route.
+
+29
+00:03:35,050 --> 00:03:42,590
+The route is A-star on a floor grid built from the splats, so it goes around the bed.
+
+30
+00:03:43,630 --> 00:03:45,890
+Step off, it replans.
+
+31
+00:03:45,950 --> 00:03:50,840
+Furniture is solid: I stop at the bed and slide along it.
+
+32
+00:03:50,890 --> 00:03:54,220
+Press T, and it walks me there.
+
+33
+00:03:54,780 --> 00:04:05,550
+Everything in this video is in the round2 branch of our GitHub repository, with 62 passing tests. Thank you from Team StarDust.

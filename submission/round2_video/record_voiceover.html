@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StarDust voice-over</title>
+<style>
+  :root { --ink: #0a0b0d; --paper: #ecebe6; --hl: #ffc24d; --muted: rgb(236 235 230 / .62); --faint: rgb(236 235 230 / .38); --line: rgb(236 235 230 / .12); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ink); color: var(--paper); font-family: "Segoe UI", Inter, system-ui, sans-serif; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 22px; padding: 18px 20px; height: 100vh; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; height: auto; } aside { max-height: 60vh; } }
+  .stage { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
+  video { width: 100%; max-height: calc(100vh - 290px); background: #000; border-radius: 14px; display: block; object-fit: contain; }
+  .sub { min-height: 112px; padding: 16px 22px; border-radius: 16px; background: #000; border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .sub .meta { display: flex; justify-content: space-between; font: 700 12px Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--hl); }
+  .sub .meta span:last-child { color: var(--faint); }
+  .sub .line { font-size: 30px; font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
+  .sub .line.wait { opacity: .5; }
+  .w { color: var(--faint); border-radius: 6px; padding: 0 2px; transition: color .08s, background .08s; }
+  .w.said { color: var(--paper); }
+  .w.now { color: var(--ink); background: var(--hl); }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  button { font: 600 15px "Segoe UI", sans-serif; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line); background: rgb(236 235 230 / .06); color: var(--paper); cursor: pointer; }
+  button.primary { background: var(--hl); border-color: var(--hl); color: var(--ink); }
+  button.rec { background: #e5484d; border-color: #e5484d; color: #fff; }
+  button:disabled { opacity: .38; cursor: default; }
+  .meter { width: 120px; height: 10px; border-radius: 99px; background: rgb(236 235 230 / .1); overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; background: #7ee2a8; transition: width .08s; }
+  .status { font: 600 14px Consolas, monospace; color: var(--muted); }
+  .status b { color: var(--hl); }
+  .status b.red { color: #ff6b6f; }
+  aside { overflow: auto; border-left: 1px solid var(--line); padding-left: 18px; min-height: 0; }
+  aside h2 { margin: 4px 0 4px; font-size: 18px; }
+  aside p.hint { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+  .cue { padding: 10px 12px; border-radius: 12px; border: 1px solid transparent; margin-bottom: 6px; cursor: pointer; }
+  .cue:hover { background: rgb(236 235 230 / .04); }
+  .cue.now { background: rgb(255 194 77 / .08); border-color: rgb(255 194 77 / .5); }
+  .cue .t { font: 700 11.5px Consolas, monospace; color: var(--hl); letter-spacing: .06em; }
+  .cue .s { font-size: 16.5px; line-height: 1.55; margin-top: 3px; }
+  .cue:not(.now) .w { color: var(--muted); background: none; }
+  .count { position: fixed; inset: 0; display: none; place-items: center; background: rgb(0 0 0 / .6); font: 700 160px Georgia, serif; color: var(--hl); z-index: 9; }
+  .count.on { display: grid; }
+</style>
+</head>
+<body>
+<main>
+  <section class="stage">
+    <video id="v" src="walkthrough_captions_no_voice.mp4" playsinline preload="auto"></video>
+    <div class="sub" id="sub"><div class="meta"><span id="subTitle">Subtitles</span><span id="subPace"></span></div><div class="line wait" id="subLine">Press Practice to rehearse. Each word lights up at the moment to say it.</div></div>
+    <div class="bar">
+      <button id="practice" class="primary">▶ Practice</button>
+      <button id="mic">Allow microphone</button>
+      <div class="meter" title="Microphone level"><i id="lvl"></i></div>
+      <button id="rec" class="rec" disabled>● Record</button>
+      <button id="stop" disabled>■ Stop</button>
+      <button id="dl" disabled>Save voice-over</button>
+      <span class="status" id="st">Wear headphones. Practice once, then allow the microphone and record.</span>
+    </div>
+  </section>
+  <aside>
+    <h2>Teleprompter</h2>
+    <p class="hint">Read the gold word as it lights up: that is the speed to speak at. Click a line to practise from there. The recording always runs the whole video from the start.</p>
+    <div id="script"></div>
+  </aside>
+</main>
+<div class="count" id="count">3</div>
+<script>
+const CUES = [{"title":"Title","start":0.35,"end":8.87,"text":"We are Team StarDust. We turn one phone video of a room into a 3D space you can walk through.","words":[{"w":"We","s":0.35,"e":0.66},{"w":"are","s":0.66,"e":1.01},{"w":"Team","s":1.01,"e":1.41},{"w":"StarDust.","s":1.41,"e":1.98},{"w":"We","s":2.34,"e":2.65},{"w":"turn","s":2.65,"e":3.04},{"w":"one","s":3.04,"e":3.39},{"w":"phone","s":3.39,"e":3.83},{"w":"video","s":3.83,"e":4.27},{"w":"of","s":4.27,"e":4.58},{"w":"a","s":4.58,"e":4.85},{"w":"room","s":4.85,"e":5.24},{"w":"into","s":5.24,"e":5.64},{"w":"a","s":5.64,"e":5.9},{"w":"3D","s":5.9,"e":6.33},{"w":"space","s":6.33,"e":6.77},{"w":"you","s":6.77,"e":7.12},{"w":"can","s":7.12,"e":7.47},{"w":"walk","s":7.47,"e":7.87},{"w":"through.","s":7.87,"e":8.4}],"wpm":149},{"title":"Capture SOP","start":9.12,"end":22.13,"text":"First, capture. Each room is filmed on a phone by a fixed procedure: main lens, exposure and focus locked, slow loops along the walls, and a pause at each corner.","words":[{"w":"First,","s":9.12,"e":9.54},{"w":"capture.","s":9.71,"e":10.21},{"w":"Each","s":10.56,"e":10.93},{"w":"room","s":10.93,"e":11.31},{"w":"is","s":11.31,"e":11.6},{"w":"filmed","s":11.6,"e":12.06},{"w":"on","s":12.06,"e":12.36},{"w":"a","s":12.36,"e":12.61},{"w":"phone","s":12.61,"e":13.03},{"w":"by","s":13.03,"e":13.32},{"w":"a","s":13.32,"e":13.57},{"w":"fixed","s":13.57,"e":13.99},{"w":"procedure:","s":13.99,"e":14.58},{"w":"main","s":14.75,"e":15.12},{"w":"lens,","s":15.12,"e":15.5},{"w":"exposure","s":15.67,"e":16.22},{"w":"and","s":16.22,"e":16.55},{"w":"focus","s":16.55,"e":16.97},{"w":"locked,","s":16.97,"e":17.43},{"w":"slow","s":17.6,"e":17.98},{"w":"loops","s":17.98,"e":18.4},{"w":"along","s":18.4,"e":18.82},{"w":"the","s":18.82,"e":19.15},{"w":"walls,","s":19.15,"e":19.57},{"w":"and","s":19.74,"e":20.08},{"w":"a","s":20.08,"e":20.33},{"w":"pause","s":20.33,"e":20.75},{"w":"at","s":20.75,"e":21.04},{"w":"each","s":21.04,"e":21.42},{"w":"corner.","s":21.42,"e":21.88}],"wpm":141},{"title":"Raw video · Room 2","start":22.38,"end":32.4,"text":"This is the raw Room 2 video at ten times speed: slow loops past the clothes, the desks, both beds and the window.","words":[{"w":"This","s":22.38,"e":22.78},{"w":"is","s":22.78,"e":23.08},{"w":"the","s":23.08,"e":23.44},{"w":"raw","s":23.44,"e":23.79},{"w":"Room","s":23.79,"e":24.18},{"w":"2","s":24.18,"e":24.57},{"w":"video","s":24.57,"e":25.01},{"w":"at","s":25.01,"e":25.32},{"w":"ten","s":25.32,"e":25.67},{"w":"times","s":25.67,"e":26.11},{"w":"speed:","s":26.11,"e":26.55},{"w":"slow","s":26.73,"e":27.12},{"w":"loops","s":27.12,"e":27.56},{"w":"past","s":27.56,"e":27.96},{"w":"the","s":27.96,"e":28.31},{"w":"clothes,","s":28.31,"e":28.84},{"w":"the","s":29.02,"e":29.37},{"w":"desks,","s":29.37,"e":29.81},{"w":"both","s":29.99,"e":30.39},{"w":"beds","s":30.39,"e":30.78},{"w":"and","s":30.78,"e":31.14},{"w":"the","s":31.14,"e":31.49},{"w":"window.","s":31.49,"e":31.97}],"wpm":144},{"title":"Raw video · Room 1","start":32.65,"end":42.67,"text":"Room 1, the empty room, was filmed at night, with a low pass for the floor and a high pass for the ceiling.","words":[{"w":"Room","s":32.65,"e":33.05},{"w":"1,","s":33.05,"e":33.43},{"w":"the","s":33.61,"e":33.96},{"w":"empty","s":33.96,"e":34.4},{"w":"room,","s":34.4,"e":34.8},{"w":"was","s":34.98,"e":35.33},{"w":"filmed","s":35.33,"e":35.81},{"w":"at","s":35.81,"e":36.12},{"w":"night,","s":36.12,"e":36.56},{"w":"with","s":36.74,"e":37.14},{"w":"a","s":37.14,"e":37.4},{"w":"low","s":37.4,"e":37.75},{"w":"pass","s":37.75,"e":38.15},{"w":"for","s":38.15,"e":38.5},{"w":"the","s":38.5,"e":38.85},{"w":"floor","s":38.85,"e":39.29},{"w":"and","s":39.29,"e":39.65},{"w":"a","s":39.65,"e":39.91},{"w":"high","s":39.91,"e":40.31},{"w":"pass","s":40.31,"e":40.7},{"w":"for","s":40.7,"e":41.05},{"w":"the","s":41.05,"e":41.41},{"w":"ceiling.","s":41.41,"e":41.93}],"wpm":149},{"title":"Capture log","start":42.92,"end":49.93,"text":"Both videos are kept unedited, named by room and floor, and logged in a CSV file.","words":[{"w":"Both","s":42.92,"e":43.32},{"w":"videos","s":43.32,"e":43.8},{"w":"are","s":43.8,"e":44.15},{"w":"kept","s":44.15,"e":44.55},{"w":"unedited,","s":44.55,"e":45.12},{"w":"named","s":45.3,"e":45.74},{"w":"by","s":45.74,"e":46.05},{"w":"room","s":46.05,"e":46.44},{"w":"and","s":46.44,"e":46.8},{"w":"floor,","s":46.8,"e":47.24},{"w":"and","s":47.42,"e":47.77},{"w":"logged","s":47.77,"e":48.25},{"w":"in","s":48.25,"e":48.56},{"w":"a","s":48.56,"e":48.82},{"w":"CSV","s":48.82,"e":49.18},{"w":"file.","s":49.18,"e":49.57}],"wpm":144},{"title":"Pipeline","start":50.18,"end":64.7,"text":"Our scripts keep the sharpest frames. COLMAP finds the camera poses, nerfstudio trains the Gaussian splats, and our code levels the floor, sets the scale and builds a floor grid.","words":[{"w":"Our","s":50.18,"e":50.53},{"w":"scripts","s":50.53,"e":51.06},{"w":"keep","s":51.06,"e":51.46},{"w":"the","s":51.46,"e":51.81},{"w":"sharpest","s":51.81,"e":52.38},{"w":"frames.","s":52.38,"e":52.86},{"w":"COLMAP","s":53.22,"e":53.71},{"w":"finds","s":53.71,"e":54.15},{"w":"the","s":54.15,"e":54.5},{"w":"camera","s":54.5,"e":54.98},{"w":"poses,","s":54.98,"e":55.42},{"w":"nerfstudio","s":55.6,"e":56.26},{"w":"trains","s":56.26,"e":56.75},{"w":"the","s":56.75,"e":57.1},{"w":"Gaussian","s":57.1,"e":57.67},{"w":"splats,","s":57.67,"e":58.16},{"w":"and","s":58.34,"e":58.69},{"w":"our","s":58.69,"e":59.04},{"w":"code","s":59.04,"e":59.44},{"w":"levels","s":59.44,"e":59.92},{"w":"the","s":59.92,"e":60.27},{"w":"floor,","s":60.27,"e":60.71},{"w":"sets","s":60.89,"e":61.29},{"w":"the","s":61.29,"e":61.64},{"w":"scale","s":61.64,"e":62.08},{"w":"and","s":62.08,"e":62.43},{"w":"builds","s":62.43,"e":62.92},{"w":"a","s":62.92,"e":63.18},{"w":"floor","s":63.18,"e":63.62},{"w":"grid.","s":63.62,"e":64.02}],"wpm":130},{"title":"Results","start":64.95,"end":76.47,"text":"Over 99 percent of the frames got a camera pose. Room 2 is 1.3 million Gaussians, Room 1 about 400 thousand.","words":[{"w":"Over","s":64.95,"e":65.35},{"w":"99","s":65.35,"e":65.89},{"w":"percent","s":65.89,"e":66.42},{"w":"of","s":66.42,"e":66.73},{"w":"the","s":66.73,"e":67.08},{"w":"frames","s":67.08,"e":67.57},{"w":"got","s":67.57,"e":67.92},{"w":"a","s":67.92,"e":68.18},{"w":"camera","s":68.18,"e":68.67},{"w":"pose.","s":68.67,"e":69.06},{"w":"Room","s":69.42,"e":69.82},{"w":"2","s":69.82,"e":70.2},{"w":"is","s":70.2,"e":70.51},{"w":"1.3","s":70.51,"e":71.1},{"w":"million","s":71.1,"e":71.63},{"w":"Gaussians,","s":71.63,"e":72.25},{"w":"Room","s":72.43,"e":72.82},{"w":"1","s":72.82,"e":73.21},{"w":"about","s":73.21,"e":73.65},{"w":"400","s":73.65,"e":74.36},{"w":"thousand.","s":74.36,"e":74.93}],"wpm":126},{"title":"Old vs new","start":76.72,"end":85.73,"text":"Same video, sharper settings: pose refinement, exposure correction and anti-aliasing removed the colour blotches on the left.","words":[{"w":"Same","s":76.72,"e":77.11},{"w":"video,","s":77.11,"e":77.54},{"w":"sharper","s":77.72,"e":78.24},{"w":"settings:","s":78.24,"e":78.8},{"w":"pose","s":78.98,"e":79.37},{"w":"refinement,","s":79.37,"e":80.02},{"w":"exposure","s":80.2,"e":80.76},{"w":"correction","s":80.76,"e":81.41},{"w":"and","s":81.41,"e":81.76},{"w":"anti-aliasing","s":81.76,"e":82.54},{"w":"removed","s":82.54,"e":83.05},{"w":"the","s":83.05,"e":83.4},{"w":"colour","s":83.4,"e":83.88},{"w":"blotches","s":83.88,"e":84.44},{"w":"on","s":84.44,"e":84.74},{"w":"the","s":84.74,"e":85.09},{"w":"left.","s":85.09,"e":85.48}],"wpm":116},{"title":"Tools","start":85.98,"end":96,"text":"Every tool we use is open source and allows commercial use: COLMAP, nerfstudio, gsplat, three.js and Spark.","words":[{"w":"Every","s":85.98,"e":86.42},{"w":"tool","s":86.42,"e":86.82},{"w":"we","s":86.82,"e":87.12},{"w":"use","s":87.12,"e":87.48},{"w":"is","s":87.48,"e":87.78},{"w":"open","s":87.78,"e":88.18},{"w":"source","s":88.18,"e":88.66},{"w":"and","s":88.66,"e":89.02},{"w":"allows","s":89.02,"e":89.5},{"w":"commercial","s":89.5,"e":90.16},{"w":"use:","s":90.16,"e":90.51},{"w":"COLMAP,","s":90.69,"e":91.18},{"w":"nerfstudio,","s":91.36,"e":92.02},{"w":"gsplat,","s":92.2,"e":92.68},{"w":"three.js","s":92.86,"e":93.43},{"w":"and","s":93.43,"e":93.78},{"w":"Spark.","s":93.78,"e":94.22}],"wpm":124},{"title":"Own contribution","start":96.25,"end":108.77,"text":"What we wrote ourselves: the capture procedure, quality gate, training launcher, calibration, the walkable floor grid, A-star routing, labels, search, and the whole web viewer, with 62 tests.","words":[{"w":"What","s":96.25,"e":96.58},{"w":"we","s":96.58,"e":96.83},{"w":"wrote","s":96.83,"e":97.19},{"w":"ourselves:","s":97.19,"e":97.7},{"w":"the","s":97.84,"e":98.13},{"w":"capture","s":98.13,"e":98.57},{"w":"procedure,","s":98.57,"e":99.07},{"w":"quality","s":99.22,"e":99.66},{"w":"gate,","s":99.66,"e":99.98},{"w":"training","s":100.13,"e":100.6},{"w":"launcher,","s":100.6,"e":101.07},{"w":"calibration,","s":101.22,"e":101.8},{"w":"the","s":101.94,"e":102.23},{"w":"walkable","s":102.23,"e":102.7},{"w":"floor","s":102.7,"e":103.06},{"w":"grid,","s":103.06,"e":103.39},{"w":"A-star","s":103.54,"e":103.93},{"w":"routing,","s":103.93,"e":104.37},{"w":"labels,","s":104.52,"e":104.91},{"w":"search,","s":105.06,"e":105.46},{"w":"and","s":105.61,"e":105.9},{"w":"the","s":105.9,"e":106.19},{"w":"whole","s":106.19,"e":106.55},{"w":"web","s":106.55,"e":106.84},{"w":"viewer,","s":106.84,"e":107.23},{"w":"with","s":107.38,"e":107.71},{"w":"62","s":107.71,"e":108.16},{"w":"tests.","s":108.16,"e":108.52}],"wpm":137},{"title":"Final model","start":109.02,"end":113.03,"text":"Now the final model, live on the web.","words":[{"w":"Now","s":109.02,"e":109.37},{"w":"the","s":109.37,"e":109.72},{"w":"final","s":109.72,"e":110.16},{"w":"model,","s":110.16,"e":110.6},{"w":"live","s":110.78,"e":111.18},{"w":"on","s":111.18,"e":111.49},{"w":"the","s":111.49,"e":111.84},{"w":"web.","s":111.84,"e":112.19}],"wpm":151},{"title":"Live site","start":113.28,"end":124.19,"text":"This is our live site, stardust-ns dot vercel dot app. The front page shows both rooms.","words":[{"w":"This","s":113.28,"e":113.68},{"w":"is","s":113.68,"e":113.98},{"w":"our","s":113.98,"e":114.34},{"w":"live","s":114.34,"e":114.73},{"w":"site,","s":114.73,"e":115.13},{"w":"stardust-ns","s":115.31,"e":116.01},{"w":"dot","s":116.01,"e":116.36},{"w":"vercel","s":116.36,"e":116.85},{"w":"dot","s":116.85,"e":117.2},{"w":"app.","s":117.2,"e":117.55},{"w":"The","s":117.91,"e":118.26},{"w":"front","s":118.26,"e":118.7},{"w":"page","s":118.7,"e":119.1},{"w":"shows","s":119.1,"e":119.54},{"w":"both","s":119.54,"e":119.94},{"w":"rooms.","s":119.94,"e":120.38}],"wpm":135},{"title":"Live site","start":124.24,"end":128.83,"text":"I open Room 1 and step inside.","words":[{"w":"I","s":124.24,"e":124.6},{"w":"open","s":124.6,"e":125},{"w":"Room","s":125,"e":125.39},{"w":"1","s":125.39,"e":125.78},{"w":"and","s":125.78,"e":126.13},{"w":"step","s":126.13,"e":126.52},{"w":"inside.","s":126.52,"e":127.01}],"wpm":152},{"title":"Room 1 walk","start":129.08,"end":134.98,"text":"I walk with W A S D and look around with the mouse.","words":[{"w":"I","s":129.08,"e":129.44},{"w":"walk","s":129.44,"e":129.84},{"w":"with","s":129.84,"e":130.23},{"w":"W","s":130.23,"e":130.59},{"w":"A","s":130.59,"e":130.95},{"w":"S","s":130.95,"e":131.31},{"w":"D","s":131.31,"e":131.67},{"w":"and","s":131.67,"e":132.02},{"w":"look","s":132.02,"e":132.42},{"w":"around","s":132.42,"e":132.9},{"w":"with","s":132.9,"e":133.3},{"w":"the","s":133.3,"e":133.65},{"w":"mouse.","s":133.65,"e":134.09}],"wpm":156},{"title":"Room 1 walk","start":135.03,"end":144.64,"text":"The minimap in the corner shows where I am and which way I face.","words":[{"w":"The","s":135.03,"e":135.38},{"w":"minimap","s":135.38,"e":135.91},{"w":"in","s":135.91,"e":136.22},{"w":"the","s":136.22,"e":136.57},{"w":"corner","s":136.57,"e":137.05},{"w":"shows","s":137.05,"e":137.49},{"w":"where","s":137.49,"e":137.93},{"w":"I","s":137.93,"e":138.29},{"w":"am","s":138.29,"e":138.6},{"w":"and","s":138.6,"e":138.95},{"w":"which","s":138.95,"e":139.39},{"w":"way","s":139.39,"e":139.75},{"w":"I","s":139.75,"e":140.11},{"w":"face.","s":140.11,"e":140.5}],"wpm":154},{"title":"Room 1 walk","start":144.69,"end":150.37,"text":"Labels mark the wardrobe, the windows and the tube light.","words":[{"w":"Labels","s":144.69,"e":145.17},{"w":"mark","s":145.17,"e":145.57},{"w":"the","s":145.57,"e":145.92},{"w":"wardrobe,","s":145.92,"e":146.49},{"w":"the","s":146.67,"e":147.03},{"w":"windows","s":147.03,"e":147.55},{"w":"and","s":147.55,"e":147.91},{"w":"the","s":147.91,"e":148.26},{"w":"tube","s":148.26,"e":148.65},{"w":"light.","s":148.65,"e":149.09}],"wpm":136},{"title":"Rooms menu","start":150.62,"end":158.05,"text":"From the Rooms menu, I switch to Room 2 without reloading the page.","words":[{"w":"From","s":150.62,"e":151.02},{"w":"the","s":151.02,"e":151.37},{"w":"Rooms","s":151.37,"e":151.81},{"w":"menu,","s":151.81,"e":152.2},{"w":"I","s":152.38,"e":152.74},{"w":"switch","s":152.74,"e":153.23},{"w":"to","s":153.23,"e":153.54},{"w":"Room","s":153.54,"e":153.93},{"w":"2","s":153.93,"e":154.32},{"w":"without","s":154.32,"e":154.84},{"w":"reloading","s":154.84,"e":155.46},{"w":"the","s":155.46,"e":155.81},{"w":"page.","s":155.81,"e":156.21}],"wpm":140},{"title":"Rooms menu","start":158.1,"end":162.4,"text":"Room 2 is a furnished two-seater hostel room.","words":[{"w":"Room","s":158.1,"e":158.5},{"w":"2","s":158.5,"e":158.88},{"w":"is","s":158.88,"e":159.19},{"w":"a","s":159.19,"e":159.45},{"w":"furnished","s":159.45,"e":160.07},{"w":"two-seater","s":160.07,"e":160.73},{"w":"hostel","s":160.73,"e":161.21},{"w":"room.","s":161.21,"e":161.61}],"wpm":137},{"title":"Room 2 walk","start":162.65,"end":175.9,"text":"Same controls here. It is a tight space between two beds, with a desk under the window and clothes on the walls.","words":[{"w":"Same","s":162.65,"e":163.05},{"w":"controls","s":163.05,"e":163.62},{"w":"here.","s":163.62,"e":164.01},{"w":"It","s":164.37,"e":164.68},{"w":"is","s":164.68,"e":164.99},{"w":"a","s":164.99,"e":165.25},{"w":"tight","s":165.25,"e":165.69},{"w":"space","s":165.69,"e":166.13},{"w":"between","s":166.13,"e":166.66},{"w":"two","s":166.66,"e":167.01},{"w":"beds,","s":167.01,"e":167.41},{"w":"with","s":167.59,"e":167.99},{"w":"a","s":167.99,"e":168.25},{"w":"desk","s":168.25,"e":168.65},{"w":"under","s":168.65,"e":169.09},{"w":"the","s":169.09,"e":169.44},{"w":"window","s":169.44,"e":169.92},{"w":"and","s":169.92,"e":170.27},{"w":"clothes","s":170.27,"e":170.8},{"w":"on","s":170.8,"e":171.11},{"w":"the","s":171.11,"e":171.46},{"w":"walls.","s":171.46,"e":171.9}],"wpm":143},{"title":"Place labels","start":176.15,"end":183.59,"text":"Every place is a label anchored on the real object.","words":[{"w":"Every","s":176.15,"e":176.59},{"w":"place","s":176.59,"e":177.03},{"w":"is","s":177.03,"e":177.34},{"w":"a","s":177.34,"e":177.6},{"w":"label","s":177.6,"e":178.04},{"w":"anchored","s":178.04,"e":178.61},{"w":"on","s":178.61,"e":178.92},{"w":"the","s":178.92,"e":179.27},{"w":"real","s":179.27,"e":179.67},{"w":"object.","s":179.67,"e":180.15}],"wpm":150},{"title":"Place labels","start":183.64,"end":188.47,"text":"When I aim the crosshair at one, it is named,","words":[{"w":"When","s":183.64,"e":184.04},{"w":"I","s":184.04,"e":184.4},{"w":"aim","s":184.4,"e":184.75},{"w":"the","s":184.75,"e":185.1},{"w":"crosshair","s":185.1,"e":185.72},{"w":"at","s":185.72,"e":186.02},{"w":"one,","s":186.02,"e":186.38},{"w":"it","s":186.56,"e":186.86},{"w":"is","s":186.86,"e":187.17},{"w":"named,","s":187.17,"e":187.61}],"wpm":151},{"title":"Place labels","start":188.52,"end":198.17,"text":"and a click opens a card with its name, category, description and walking distance. Here the window, and here the grey bed.","words":[{"w":"and","s":188.52,"e":188.85},{"w":"a","s":188.85,"e":189.1},{"w":"click","s":189.1,"e":189.51},{"w":"opens","s":189.51,"e":189.93},{"w":"a","s":189.93,"e":190.17},{"w":"card","s":190.17,"e":190.55},{"w":"with","s":190.55,"e":190.92},{"w":"its","s":190.92,"e":191.25},{"w":"name,","s":191.25,"e":191.62},{"w":"category,","s":191.79,"e":192.33},{"w":"description","s":192.49,"e":193.16},{"w":"and","s":193.16,"e":193.49},{"w":"walking","s":193.49,"e":193.98},{"w":"distance.","s":193.98,"e":194.52},{"w":"Here","s":194.86,"e":195.23},{"w":"the","s":195.23,"e":195.56},{"w":"window,","s":195.56,"e":196.02},{"w":"and","s":196.18,"e":196.51},{"w":"here","s":196.51,"e":196.89},{"w":"the","s":196.89,"e":197.22},{"w":"grey","s":197.22,"e":197.59},{"w":"bed.","s":197.59,"e":197.92}],"wpm":140},{"title":"Search","start":198.42,"end":200.72,"text":"Search works in plain words.","words":[{"w":"Search","s":198.42,"e":198.89},{"w":"works","s":198.89,"e":199.32},{"w":"in","s":199.32,"e":199.62},{"w":"plain","s":199.62,"e":200.04},{"w":"words.","s":200.04,"e":200.47}],"wpm":146},{"title":"Search","start":200.77,"end":203.64,"text":"Hoodie finds the jacket hooks,","words":[{"w":"Hoodie","s":200.77,"e":201.25},{"w":"finds","s":201.25,"e":201.69},{"w":"the","s":201.69,"e":202.05},{"w":"jacket","s":202.05,"e":202.53},{"w":"hooks,","s":202.53,"e":202.97}],"wpm":136},{"title":"Search","start":203.69,"end":206.8,"text":"exit finds the door,","words":[{"w":"exit","s":203.69,"e":204.09},{"w":"finds","s":204.09,"e":204.53},{"w":"the","s":204.53,"e":204.88},{"w":"door,","s":204.88,"e":205.27}],"wpm":152},{"title":"Search","start":206.85,"end":209.76,"text":"almirah finds the wardrobe.","words":[{"w":"almirah","s":206.85,"e":207.38},{"w":"finds","s":207.38,"e":207.82},{"w":"the","s":207.82,"e":208.17},{"w":"wardrobe.","s":208.17,"e":208.74}],"wpm":127},{"title":"Search","start":209.81,"end":211.99,"text":"Fan finds the window desk.","words":[{"w":"Fan","s":209.81,"e":210.15},{"w":"finds","s":210.15,"e":210.57},{"w":"the","s":210.57,"e":210.9},{"w":"window","s":210.9,"e":211.36},{"w":"desk.","s":211.36,"e":211.74}],"wpm":155},{"title":"Search","start":212.04,"end":214.8,"text":"Enter plans a route.","words":[{"w":"Enter","s":212.04,"e":212.48},{"w":"plans","s":212.48,"e":212.92},{"w":"a","s":212.92,"e":213.18},{"w":"route.","s":213.18,"e":213.62}],"wpm":152},{"title":"Obstacle-avoiding path","start":215.05,"end":223.58,"text":"The route is A-star on a floor grid built from the splats, so it goes around the bed.","words":[{"w":"The","s":215.05,"e":215.4},{"w":"route","s":215.4,"e":215.84},{"w":"is","s":215.84,"e":216.15},{"w":"A-star","s":216.15,"e":216.63},{"w":"on","s":216.63,"e":216.94},{"w":"a","s":216.94,"e":217.21},{"w":"floor","s":217.21,"e":217.65},{"w":"grid","s":217.65,"e":218.04},{"w":"built","s":218.04,"e":218.48},{"w":"from","s":218.48,"e":218.88},{"w":"the","s":218.88,"e":219.23},{"w":"splats,","s":219.23,"e":219.71},{"w":"so","s":219.89,"e":220.2},{"w":"it","s":220.2,"e":220.51},{"w":"goes","s":220.51,"e":220.91},{"w":"around","s":220.91,"e":221.39},{"w":"the","s":221.39,"e":221.74},{"w":"bed.","s":221.74,"e":222.09}],"wpm":153},{"title":"Obstacle-avoiding path","start":223.63,"end":225.9,"text":"Step off, it replans.","words":[{"w":"Step","s":223.63,"e":224.03},{"w":"off,","s":224.03,"e":224.38},{"w":"it","s":224.56,"e":224.87},{"w":"replans.","s":224.87,"e":225.39}],"wpm":136},{"title":"Obstacle-avoiding path","start":225.95,"end":230.84,"text":"Furniture is solid: I stop at the bed and slide along it.","words":[{"w":"Furniture","s":225.95,"e":226.54},{"w":"is","s":226.54,"e":226.83},{"w":"solid:","s":226.83,"e":227.25},{"w":"I","s":227.43,"e":227.77},{"w":"stop","s":227.77,"e":228.15},{"w":"at","s":228.15,"e":228.44},{"w":"the","s":228.44,"e":228.78},{"w":"bed","s":228.78,"e":229.12},{"w":"and","s":229.12,"e":229.45},{"w":"slide","s":229.45,"e":229.87},{"w":"along","s":229.87,"e":230.3},{"w":"it.","s":230.3,"e":230.59}],"wpm":155},{"title":"Obstacle-avoiding path","start":230.89,"end":234.53,"text":"Press T, and it walks me there.","words":[{"w":"Press","s":230.89,"e":231.33},{"w":"T,","s":231.33,"e":231.69},{"w":"and","s":231.87,"e":232.22},{"w":"it","s":232.22,"e":232.53},{"w":"walks","s":232.53,"e":232.97},{"w":"me","s":232.97,"e":233.28},{"w":"there.","s":233.28,"e":233.72}],"wpm":148},{"title":"Close","start":234.78,"end":247,"text":"Everything in this video is in the round2 branch of our GitHub repository, with 62 passing tests. Thank you from Team StarDust.","words":[{"w":"Everything","s":234.78,"e":235.44},{"w":"in","s":235.44,"e":235.75},{"w":"this","s":235.75,"e":236.14},{"w":"video","s":236.14,"e":236.58},{"w":"is","s":236.58,"e":236.89},{"w":"in","s":236.89,"e":237.2},{"w":"the","s":237.2,"e":237.55},{"w":"round2","s":237.55,"e":238.16},{"w":"branch","s":238.16,"e":238.64},{"w":"of","s":238.64,"e":238.95},{"w":"our","s":238.95,"e":239.3},{"w":"GitHub","s":239.3,"e":239.78},{"w":"repository,","s":239.78,"e":240.44},{"w":"with","s":240.62,"e":241.02},{"w":"62","s":241.02,"e":241.57},{"w":"passing","s":241.57,"e":242.1},{"w":"tests.","s":242.1,"e":242.54},{"w":"Thank","s":242.9,"e":243.34},{"w":"you","s":243.34,"e":243.69},{"w":"from","s":243.69,"e":244.08},{"w":"Team","s":244.08,"e":244.48},{"w":"StarDust.","s":244.48,"e":245.05}],"wpm":129}];
+const v = document.getElementById("v"), st = document.getElementById("st");
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const wordSpans = (cue) => cue.words.map((w) => { const s = document.createElement("span"); s.className = "w"; s.textContent = w.w; return s; });
+
+// Teleprompter list.
+const list = document.getElementById("script");
+const listWords = [];
+CUES.forEach((c, i) => {
+  const d = document.createElement("div");
+  d.className = "cue"; d.dataset.i = i;
+  const t = document.createElement("div"); t.className = "t"; t.textContent = `${fmt(c.words[0].s)} · ${c.title}`;
+  const s = document.createElement("div"); s.className = "s";
+  const spans = wordSpans(c);
+  spans.forEach((sp, k) => { s.append(sp); if (k < spans.length - 1) s.append(" "); });
+  listWords.push(spans);
+  d.append(t, s);
+  d.onclick = () => { if (recorder?.state === "recording") return; v.currentTime = Math.max(0, c.words[0].s - 1.5); v.play(); setPractice(true); };
+  list.append(d);
+});
+
+// Karaoke: the subtitle bar under the video and the current teleprompter line follow the video clock.
+const subLine = document.getElementById("subLine"), subTitle = document.getElementById("subTitle"), subPace = document.getElementById("subPace");
+let shown = -1, subSpans = [];
+function cueAt(t) {
+  let i = -1;
+  for (let k = 0; k < CUES.length; k++) if (CUES[k].start - 0.6 <= t) i = k; else break;
+  return i;
+}
+function paint(spans, cue, t) {
+  cue.words.forEach((w, k) => {
+    const cls = t >= w.e ? "w said" : t >= w.s ? "w now" : "w";
+    if (spans[k].className !== cls) spans[k].className = cls;
+  });
+}
+function tick() {
+  const t = v.currentTime, i = cueAt(t);
+  if (i !== shown) {
+    document.querySelector(".cue.now")?.classList.remove("now");
+    shown = i;
+    if (i >= 0) {
+      const c = CUES[i];
+      subSpans = wordSpans(c);
+      subLine.replaceChildren(...subSpans.flatMap((s, k) => (k < subSpans.length - 1 ? [s, " "] : [s])));
+      subTitle.textContent = c.title;
+      subPace.textContent = `${c.wpm} words/min`;
+      const el = list.children[i]; el.classList.add("now"); el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }
+  if (i >= 0) {
+    const c = CUES[i];
+    subLine.classList.toggle("wait", t < c.words[0].s - 0.05);
+    paint(subSpans, c, t);
+    paint(listWords[i], c, t);
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// Practice: plays the video, nothing is recorded.
+const practiceBtn = document.getElementById("practice");
+function setPractice(on) { practiceBtn.textContent = on ? "❚❚ Pause" : "▶ Practice"; }
+practiceBtn.onclick = () => {
+  if (recorder?.state === "recording") return;
+  if (v.paused) { if (v.ended) v.currentTime = 0; v.play(); setPractice(true); } else { v.pause(); setPractice(false); }
+};
+v.addEventListener("pause", () => setPractice(false));
+
+// Microphone and recording.
+let stream, recorder, chunks = [], recStart = 0, offsetMs = 0, blob;
+document.getElementById("mic").onclick = async () => {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch (e) { st.textContent = "Microphone blocked: allow it in the address bar and try again."; return; }
+  const ctx = new AudioContext(), an = ctx.createAnalyser();
+  ctx.createMediaStreamSource(stream).connect(an);
+  const buf = new Uint8Array(an.fftSize);
+  (function meter() { an.getByteTimeDomainData(buf); let m = 0; for (const x of buf) m = Math.max(m, Math.abs(x - 128)); document.getElementById("lvl").style.width = `${Math.min(100, m * 1.6)}%`; requestAnimationFrame(meter); })();
+  document.getElementById("rec").disabled = false;
+  st.innerHTML = "Microphone ready: speak and watch the green level, then <b>● Record</b>.";
+};
+document.getElementById("rec").onclick = async () => {
+  chunks = []; blob = null; document.getElementById("dl").disabled = true;
+  v.pause(); v.currentTime = 0; v.muted = true;
+  const c = document.getElementById("count");
+  c.classList.add("on");
+  for (const n of [3, 2, 1]) { c.textContent = n; await new Promise((r) => setTimeout(r, 900)); }
+  c.classList.remove("on");
+  recorder = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "" });
+  recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  recorder.onstop = () => {
+    blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+    document.getElementById("dl").disabled = false;
+    st.innerHTML = "Done. <b>Save voice-over</b> and send the file to Claude. Not happy? Record again.";
+  };
+  recorder.start(250);
+  recStart = performance.now();
+  v.addEventListener("playing", () => { offsetMs = Math.round(performance.now() - recStart); }, { once: true });
+  await v.play();
+  ["rec", "practice", "mic"].forEach((id) => (document.getElementById(id).disabled = true));
+  document.getElementById("stop").disabled = false;
+  st.innerHTML = "<b class='red'>● Recording</b> · say each gold word as it lights up";
+};
+function stop() {
+  if (recorder?.state === "recording") recorder.stop();
+  v.pause();
+  document.getElementById("stop").disabled = true;
+  ["rec", "practice", "mic"].forEach((id) => (document.getElementById(id).disabled = false));
+}
+document.getElementById("stop").onclick = stop;
+v.addEventListener("ended", () => { if (recorder?.state === "recording") setTimeout(stop, 400); });
+document.getElementById("dl").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `stardust_voiceover_offset${offsetMs}ms.webm`;
+  a.click();
+};
+</script>
+</body>
+</html>
