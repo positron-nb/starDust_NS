@@ -60,7 +60,7 @@
   </table>
 
   <h2>Summary</h2>
-  <p>StarDust turns ordinary smartphone videos of our own hostel rooms into a photorealistic 3D space in the browser. The current release covers <b>two complete rooms</b>, each reconstructed from one 4K video and listed in a space library: <b>room2</b>, a furnished two-bed hostel room (15-minute video), and <b>room3</b>, an empty 4-seater room under construction (12-minute video, ≈ 20.7 m² of free floor). In the browser you walk with WASD and the mouse, see your position on a floor map, click or aim at labelled places (beds, desks, door, wardrobe and five more), search for them in plain words ("almirah", "hoodie") and follow a route on the floor that goes around furniture. <b>Approach: hybrid.</b> A 3D Gaussian Splatting model gives the photorealistic view. A walkable-floor grid derived from the same splats gives collision and path planning. Hardware: one Android phone and one laptop (RTX 5060 Laptop GPU, 8 GB). No cloud GPU is used for the current model.</p>
+  <p>StarDust turns ordinary smartphone videos of our own hostel rooms into a photorealistic 3D space in the browser. The current release covers <b>two complete rooms</b>, each reconstructed from one 4K video and listed in a space library: <b>Room 1</b>, an empty 4-seater room under construction (12-minute video, ≈ 20.7 m² of free floor), and <b>Room 2</b>, a furnished 2-seater hostel room (15-minute video). The front page opens on both. In the browser you walk with WASD and the mouse, see your position on a floor map, click or aim at labelled places (beds, desks, door, wardrobe and five more), search for them in plain words ("almirah", "hoodie") and follow a route on the floor that goes around furniture. <b>Approach: hybrid.</b> A 3D Gaussian Splatting model gives the photorealistic view. A walkable-floor grid derived from the same splats gives collision and path planning. Hardware: one Android phone and one laptop (RTX 5060 Laptop GPU, 8 GB). No cloud GPU is used for the current model.</p>
 
   <h2>Architecture</h2>
   <svg viewBox="0 0 720 196" width="100%" role="img" aria-label="Pipeline from capture to web app">
@@ -89,7 +89,7 @@
   <p class="small">Fig. 1. System architecture. Gold boxes are our own code or procedure; grey boxes are open-source tools run as-is behind our own scripts.</p>
 
   <h2>Data declaration</h2>
-  <p>All data was captured by our team in our own hostel with an Android phone (<span class="todo">TODO model</span>), as unedited 3840×2160, 30 fps HEVC videos: <b>room2</b> on 30 Oct 2026 (15 min 1 s, 10.8 GB; 1,803 frames extracted, 1,486 passed our quality gate) and <b>room3</b> on 29 Nov 2026 at night under the room's tube lights (12 min 1 s, 8.1 GB; 902 frames extracted, 575 passed). All raw files are in the <code>raw_capture/</code> folder with one row each in <code>capture_log.csv</code>. <b>No public dataset, pre-trained reconstruction, third-party capture or AI-generated geometry is used.</b></p>
+  <p>All data was captured by our team in our own hostel with an Android phone (<span class="todo">TODO model</span>), as unedited 3840×2160, 30 fps HEVC videos: <b>Room 2</b> on 30 Oct 2026 (15 min 1 s, 10.8 GB; 1,803 frames extracted, 1,486 passed our quality gate) and <b>Room 1</b> on 29 Nov 2026 at night under the room's tube lights (12 min 1 s, 8.1 GB; 902 frames extracted, 575 passed). All raw files are in the <code>raw_capture/</code> folder with one row each in <code>capture_log.csv</code>. <b>No public dataset, pre-trained reconstruction, third-party capture or AI-generated geometry is used.</b></p>
   <div class="foot">Page 1 of 5</div>
 </section>
 
@@ -140,14 +140,14 @@
   <h3>Floor plan and scale</h3>
   <p>No floor plan was drawn. Metric scale comes from the camera path: the SOP holds the phone at chest height, so the median camera height is set to 1.3 m (<code>scripts/calibrate_from_poses.py</code>). Tape-measured room dimensions are used only to check the scale (page 4).</p>
 
-  <h3>Capture examples (frames from the raw room2 video)</h3>
+  <h3>Capture examples (frames from the raw Room 2 video)</h3>
   <div class="thumbs">
     <figure><img src="img/capture_desk_bed.jpg" alt=""><figcaption>1:35 · desk and bed, tilted down</figcaption></figure>
     <figure><img src="img/capture_corner.jpg" alt=""><figcaption>7:50 · desk corner and chair</figcaption></figure>
     <figure><img src="img/capture_window.jpg" alt=""><figcaption>9:05 · window wall</figcaption></figure>
     <figure><img src="img/capture_door.jpg" alt=""><figcaption>11:35 · door corner</figcaption></figure>
   </div>
-  <p class="small">Honest note: room2 was filmed before we added the high pass (e). Its frames span 0.86–1.62 m above the floor (median 1.30 m), which is why views from higher than about 1.6 m show ghosting (page 4).</p>
+  <p class="small">Honest note: Room 2 was filmed before we added the high pass (e). Its frames span 0.86–1.62 m above the floor (median 1.30 m), which is why views from higher than about 1.6 m show ghosting (page 4).</p>
   <div class="foot">Page 2 of 5</div>
 </section>
 
@@ -157,20 +157,20 @@
   <h2 style="margin-top:0">Page 3: Reconstruction pipeline, POIs and navigation</h2>
 
   <ol>
-    <li><b>Frames</b> (<code>extract_frames.py</code>, own). Decode at 6 fps, keep the sharpest of every 3 (variance of the Laplacian), resize to 1600 px wide. room2: 15:01 video → 5,409 candidates → 1,803 frames (882 s).</li>
-    <li><b>Quality gate</b> (<code>check_images.py</code>, own). Rejects blur (below max(40, 0.35 × median sharpness)), bad exposure, low texture and near-duplicates (dHash); the run stops if fewer than 40 frames remain. room2: 1,486 kept, 317 rejected.</li>
-    <li><b>Camera poses</b> (COLMAP 4.2.1 CUDA via <code>colmap_gpu.ps1</code>, own wrapper). SIFT (8,192 features), exhaustive GPU matching, incremental mapping, OPENCV camera. room2: <b>1,474 of 1,486 frames registered (99.2 %)</b>, 326,511 points, 0.65 px mean reprojection error. <i>What failed:</i> COLMAP on Colab's CPU with sequential matching registered only 67 % of an earlier capture; exhaustive matching on the laptop GPU recovered 99 %, but incremental mapping took 13.9 h. For room3 we switched to COLMAP's global mapper: 574 of 575 frames (99.8 %) in 12.5 min.</li>
+    <li><b>Frames</b> (<code>extract_frames.py</code>, own). Decode at 6 fps, keep the sharpest of every 3 (variance of the Laplacian), resize to 1600 px wide. Room 2: 15:01 video → 5,409 candidates → 1,803 frames (882 s).</li>
+    <li><b>Quality gate</b> (<code>check_images.py</code>, own). Rejects blur (below max(40, 0.35 × median sharpness)), bad exposure, low texture and near-duplicates (dHash); the run stops if fewer than 40 frames remain. Room 2: 1,486 kept, 317 rejected.</li>
+    <li><b>Camera poses</b> (COLMAP 4.2.1 CUDA via <code>colmap_gpu.ps1</code>, own wrapper). SIFT (8,192 features), exhaustive GPU matching, incremental mapping, OPENCV camera. Room 2: <b>1,474 of 1,486 frames registered (99.2 %)</b>, 326,511 points, 0.65 px mean reprojection error. <i>What failed:</i> COLMAP on Colab's CPU with sequential matching registered only 67 % of an earlier capture; exhaustive matching on the laptop GPU recovered 99 %, but incremental mapping took 13.9 h. For Room 1 we switched to COLMAP's global mapper: 574 of 575 frames (99.8 %) in 12.5 min.</li>
     <li><b>Gaussian splats</b> (nerfstudio 1.1.5 Splatfacto with gsplat 1.4.0, through our <code>train_file_backed.py</code>). All 1,474 frames at 1600×900, 60,000 steps, with camera-pose refinement (SO3xR3), a bilateral grid for per-frame exposure, anti-aliased rasterisation and scale regularisation. <i>What failed:</i> the stock data loader keeps every decoded image pinned in RAM, too much for 1,474 full-resolution frames on a 16 GB laptop; our launcher keeps the same lossless images in memory-mapped files. Free Colab T4 sessions disconnected mid-training, so we moved training to the laptop.</li>
     <li><b>Visual quality.</b> Sharpest-frame selection and the blur gate reduce smear; exposure correction and anti-aliasing removed the colour blotches on walls and the desk (compared at three saved views); a low-opacity filter drops weak Gaussians at export. Not yet done: depth or plane priors for blank walls.</li>
     <li><b>Export and compression.</b> <code>ns-export</code> → PLY (1,322,884 Gaussians, SH degree 3, 328 MB) → <code>splat-transform</code> SPZ (25.3 MB, 4.4 s).</li>
-    <li><b>Scale and floor</b> (<code>calibrate_from_poses.py</code>, own). Applies nerfstudio's saved transform to the COLMAP poses, sets metric scale from the 1.3 m median camera height, takes the floor from the splat height distribution, and builds the walk outline from the camera path. <i>What failed:</i> in room3 the floor came out tilted by 3.5° and the camera-height rule implied a 6 m ceiling, so most of the floor became "obstacle". We added a RANSAC floor-plane fit that levels the model, and took the scale from the room's 4-foot (1.2 m) tube light measured in the model (3.21 m per unit). Cross-checks: ceiling 3.56 m, bucket 0.22 m, camera 1.56 m.</li>
+    <li><b>Scale and floor</b> (<code>calibrate_from_poses.py</code>, own). Applies nerfstudio's saved transform to the COLMAP poses, sets metric scale from the 1.3 m median camera height, takes the floor from the splat height distribution, and builds the walk outline from the camera path. <i>What failed:</i> in Room 1 the floor came out tilted by 3.5° and the camera-height rule implied a 6 m ceiling, so most of the floor became "obstacle". We added a RANSAC floor-plane fit that levels the model, and took the scale from the room's 4-foot (1.2 m) tube light measured in the model (3.21 m per unit). Cross-checks: ceiling 3.56 m, bucket 0.22 m, camera 1.56 m.</li>
     <li><b>Several rooms.</b> Each room or corridor is reconstructed as its own model with its own manifest, POIs and floor grid. A space library (<code>spaces.json</code>) lists them; the front page is a searchable gallery of every space, and the Rooms menu switches between them without a reload. The rooms are not merged into one model yet.</li>
   </ol>
 
   <div class="grid2">
     <div>
       <h3>Walkable floor and obstacles (<code>build_navgrid.py</code>, own)</h3>
-      <p>Splats have no surfaces, so we rasterise them onto a 4 cm floor grid. A cell is an obstacle when at least 4 opaque splats fall in the body band 0.12–1.60 m above the floor; cells whose lowest splat is above 0.9 m need 60, which ignores floaters hanging in mid-air. Floor evidence, the walk outline, de-speckling and the component connected to the start give the walkable area (room2: 984 cells, 1.57 m²). A clearance map (chamfer distance) is stored with it.</p>
+      <p>Splats have no surfaces, so we rasterise them onto a 4 cm floor grid. A cell is an obstacle when at least 4 opaque splats fall in the body band 0.12–1.60 m above the floor; cells whose lowest splat is above 0.9 m need 60, which ignores floaters hanging in mid-air. Floor evidence, the walk outline, de-speckling and the component connected to the start give the walkable area (Room 2: 984 cells, 1.57 m²). A clearance map (chamfer distance) is stored with it.</p>
       <h3>Routes and movement (<code>nav.js</code>, own)</h3>
       <p>A* on the grid: 8-connected, octile heuristic, no corner cutting, an extra cost near walls so routes keep to the middle of the walkway, then string-pulling to straight segments. Body radius 6 cm, relaxed to 3 cm and then 0 in tight spots. The route is drawn as a gold chevron ribbon on the floor and on the minimap, and is replanned every 0.3 s as you walk. Collision uses the same grid with sliding along obstacles, so you cannot walk through a bed. "Glide" and auto-walk follow the route with eased motion.</p>
     </div>
@@ -179,7 +179,7 @@
       <p>Each POI in <code>room2.pois.json</code> has an id, name, category, icon, description, search keywords, a 3D anchor and a radius (9 POIs). Labels are projected from the anchors every frame; clicking a label or aiming the crosshair at it opens a card with the name, category, description and walking distance. Search (<code>/</code>) scores every term against the name (×3), category and keywords (exact 5, prefix 3, substring 1.5) and needs every term to match, so "almirah" finds the wardrobe and "hoodie" the jacket hooks. Enter turns the view to the place and plans the route.</p>
       <h3>Web app</h3>
       <p>three.js 0.186 with the Spark 2.3 splat renderer, built with Vite and hosted as static files on Vercel. The front page (39 KB of JavaScript) is a gallery of every space with Lenis smooth scrolling; a space's model is downloaded only when it is opened, and the viewer stops rendering while the gallery is shown. WASD + pointer-lock mouse (drag and on-screen arrows on phones), Shift to run, minimap with a live position arrow, saved viewpoints.</p>
-      <figure class="fig" style="margin:3pt 0 0"><img src="img/navigation_map.jpg" alt="Top-down walkable grid with routes"><figcaption>Fig. 2. room2 floor grid from the splats: walkable cells, obstacles and A* routes.</figcaption></figure>
+      <figure class="fig" style="margin:3pt 0 0"><img src="img/navigation_map.jpg" alt="Top-down walkable grid with routes"><figcaption>Fig. 2. Room 2 floor grid from the splats: walkable cells, obstacles and A* routes.</figcaption></figure>
     </div>
   </div>
   <div class="foot">Page 3 of 5</div>
@@ -193,21 +193,21 @@
   <h3>Results (measured numbers only)</h3>
   <table>
     <tr><th>Metric</th><th>Value</th><th>How measured</th></tr>
-    <tr><td>Coverage</td><td>2 complete rooms, 1 floor: room2 (walkable floor 1.57 m² between two beds, desks and a wardrobe) and room3 (walkable floor 20.7 m²)</td><td>Walkable cells of each floor grid</td></tr>
-    <tr><td>Registration</td><td>room2: 1,474 / 1,486 frames (99.2 %), 0.65 px. room3: 574 / 575 (99.8 %), 0.67 px</td><td>COLMAP model analyser</td></tr>
-    <tr><td>Scale</td><td>room3: 1.2 m tube light → 3.21 m/unit; gives ceiling 3.56 m, camera 1.56 m, bucket 0.22 m. room2: tape check <span class="todo">TODO</span></td><td>Points picked in the model with <code>poi_anchor.py</code>; the same tube end found from two frames agrees within 1 cm</td></tr>
+    <tr><td>Coverage</td><td>2 complete rooms, 1 floor: Room 2 (walkable floor 1.57 m² between two beds, desks and a wardrobe) and Room 1 (walkable floor 20.7 m²)</td><td>Walkable cells of each floor grid</td></tr>
+    <tr><td>Registration</td><td>Room 2: 1,474 / 1,486 frames (99.2 %), 0.65 px. Room 1: 574 / 575 (99.8 %), 0.67 px</td><td>COLMAP model analyser</td></tr>
+    <tr><td>Scale</td><td>Room 1: 1.2 m tube light → 3.21 m/unit; gives ceiling 3.56 m, camera 1.56 m, bucket 0.22 m. Room 2: tape check <span class="todo">TODO</span></td><td>Points picked in the model with <code>poi_anchor.py</code>; the same tube end found from two frames agrees within 1 cm</td></tr>
     <tr><td>Image quality</td><td>No held-out score: all frames were used for training. Old vs new settings compared visually at 3 saved views</td><td>Renders at 2160×1350</td></tr>
-    <tr><td>Processing time</td><td>room2: frames 14.7 min; COLMAP matching 2.1 h + incremental mapping 13.9 h; training 60k steps ≈ 3.4 h. room3: COLMAP 12.5 min (global mapper); training 30k steps ≈ 1 h; export &lt; 1 min; SPZ 1.3 s</td><td>Script timers and logs; RTX 5060 Laptop 8 GB, Ryzen 9 270, 16 GB RAM, WSL2</td></tr>
-    <tr><td>Model size</td><td>room2: 1,322,884 Gaussians, SPZ 25.3 MB. room3: 405,560 Gaussians, SPZ 7.2 MB</td><td>File sizes</td></tr>
+    <tr><td>Processing time</td><td>Room 2: frames 14.7 min; COLMAP matching 2.1 h + incremental mapping 13.9 h; training 60k steps ≈ 3.4 h. Room 1: COLMAP 12.5 min (global mapper); training 30k steps ≈ 1 h; export &lt; 1 min; SPZ 1.3 s</td><td>Script timers and logs; RTX 5060 Laptop 8 GB, Ryzen 9 270, 16 GB RAM, WSL2</td></tr>
+    <tr><td>Model size</td><td>Room 2: 1,322,884 Gaussians, SPZ 25.3 MB. Room 1: 405,560 Gaussians, SPZ 7.2 MB</td><td>File sizes</td></tr>
     <tr><td>Web performance</td><td>First load <span class="todo">TODO s</span>; <span class="todo">TODO</span> fps (laptop, Chrome, 1920×1080)</td><td>Viewer HUD (<code>I</code>): load time and FPS over a 60 s walk</td></tr>
     <tr><td>Pathfinding</td><td>Both rooms: 72 / 72 POI pairs reached (9 POIs each); every POI reachable from the start; every route segment stays on walkable cells</td><td><code>npm test</code> (<code>test/js/nav.test.mjs</code>), 46 JS + 16 Python tests passing</td></tr>
   </table>
 
   <h3>Limitations</h3>
   <ul>
-    <li><b>Heights not filmed.</b> room2's frames span 0.86–1.62 m, so raising the eye above about 1.6 m shows overlapping ghosts (around the door and the clothes on the grey bed). New captures add a high pass.</li>
+    <li><b>Heights not filmed.</b> Room 2's frames span 0.86–1.62 m, so raising the eye above about 1.6 m shows overlapping ghosts (around the door and the clothes on the grey bed). New captures add a high pass.</li>
     <li><b>Rooms are separate models</b> joined by a space switcher, not one merged model; there is no stairs or second floor.</li>
-    <li>Scale comes from an assumed 1.3 m camera height (room2) or a standard 1.2 m tube light (room3), not from a tape-measured reference.</li>
+    <li>Scale comes from an assumed 1.3 m camera height (Room 2) or a standard 1.2 m tube light (Room 1), not from a tape-measured reference.</li>
     <li>The view through the window and plain white walls are blurrier; COLMAP mapping is slow (13.9 h) with exhaustive matching on 1,486 frames.</li>
     <li>POIs are tagged by hand; nothing is detected automatically.</li>
   </ul>

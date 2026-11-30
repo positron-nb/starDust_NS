@@ -3,23 +3,8 @@
   "note": "The space library: the single list of spaces shown in the gallery, the Rooms menu and the ‹ › switcher. Each entry opens its own scene manifest; ?space=<id> links straight to it, and the first entry is the default. Required: id, name, manifest, cover. Everything else is optional and shown only when present: kind, tagline, description, category, captured (YYYY-MM-DD), capture, gaussians, modelBytes (must equal the model file size; checked by npm test), summary.",
   "spaces": [
     {
-      "id": "room2",
-      "name": "Room 02",
-      "kind": "Hostel room · Indoor",
-      "category": "Hostel room",
-      "tagline": "A lived-in hostel room.",
-      "description": "A furnished two-bed hostel room: beds, study desks, a window desk, a wardrobe and clothes on the walls, reconstructed from one phone video.",
-      "manifest": "models/manifest.json",
-      "cover": "images/room2-view-0.jpg",
-      "captured": "2026-10-30",
-      "capture": "15 min 1 s · 4K 30 fps phone video",
-      "gaussians": 1322884,
-      "modelBytes": 25274945,
-      "summary": "1.3M Gaussians · search, places and floor navigation"
-    },
-    {
-      "id": "room3",
-      "name": "Room 03",
+      "id": "room1",
+      "name": "Room 1",
       "kind": "4-seater room · Under construction",
       "category": "Under construction",
       "tagline": "A room in the making.",
@@ -33,19 +18,19 @@
       "summary": "406K Gaussians · search, places and floor navigation"
     },
     {
-      "id": "room2-first",
-      "name": "Room 02 · First capture",
-      "kind": "Archive · Hostel room",
-      "category": "Archive",
-      "tagline": "Where it all started.",
-      "description": "Our first capture of Room 02: a 3.5-minute video trained on a cloud GPU, before the sharper pipeline. Kept to show where the project started. It has no labelled places or routes.",
-      "manifest": "models/room-20261029-1220.manifest.json",
-      "cover": "images/room2-first-cover.jpg",
-      "captured": "2026-10-29",
-      "capture": "3 min 31 s · 1440p 60 fps phone video",
-      "gaussians": 2133204,
-      "modelBytes": 44983678,
-      "summary": "2.1M Gaussians · first capture, no navigation"
+      "id": "room2",
+      "name": "Room 2",
+      "kind": "2-seater room · Hostel",
+      "category": "Hostel room",
+      "tagline": "A lived-in hostel room.",
+      "description": "A furnished 2-seater hostel room: two beds, study desks, a window desk, a wardrobe and clothes on the walls, reconstructed from one phone video.",
+      "manifest": "models/manifest.json",
+      "cover": "images/room2-view-0.jpg",
+      "captured": "2026-10-30",
+      "capture": "15 min 1 s · 4K 30 fps phone video",
+      "gaussians": 1322884,
+      "modelBytes": 25274945,
+      "summary": "1.3M Gaussians · search, places and floor navigation"
     }
   ]
 }

@@ -12,7 +12,8 @@ the Drive folder like this, replacing `<TeamID>` with our team ID:
 └── raw_capture/
     ├── README.txt                 ← from raw_capture/ here
     ├── capture_log.csv            ← from raw_capture/ here, one row per file
-    └── R01_<floor>_HostelRoom.mp4 ← capture/room2.mp4, unedited, only renamed
+    ├── R01_<floor>_Room1.mp4      ← Downloads/20261129_205151.mp4 (4-seater), unedited, only renamed
+    └── R02_<floor>_Room2.mp4      ← capture/room2.mp4 (2-seater), unedited, only renamed
 ```
 
 There is no `web_app/` folder because the app is hosted at https://stardust-ns.vercel.app.

@@ -8,7 +8,7 @@ import Lenis from "lenis";
 import { filterSpaces, formatDate, formatGaussians, formatMegabytes, isSpace } from "./library.js";
 
 const LIBRARY_URL = "models/spaces.json";
-const LAYOUTS = ["wide", "tall", "banner"]; // editorial rhythm of the grid, by visible position
+const EAGER_CARDS = 4; // cards on the first screen load at once; later ones lazily
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, "0");
@@ -127,7 +127,9 @@ function onScroll() {
 
 function scrollToTarget(target) {
   if (!target) return;
-  if (lenis) lenis.scrollTo(target, { offset: target.id === "home" ? 0 : -64, duration: 1.3 });
+  const first = target === scroller.querySelector("section"); // the library opens the page: go to the very top
+  if (lenis) lenis.scrollTo(first ? 0 : target, { offset: first ? 0 : -64, duration: 1.3 });
+  else if (first) scroller.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
   else target.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
 }
 
@@ -172,7 +174,7 @@ function observeReveal(node) {
 }
 
 // ---------- Rendering ----------
-function coverImage(space, className) {
+function coverImage(space, className, eager = false) {
   if (!space.cover) {
     // No render yet: a typographic placeholder built from the space's own name, never a stock photo.
     const ph = el("span", `${className} ex-placeholder`);
@@ -181,10 +183,10 @@ function coverImage(space, className) {
   }
   const img = new Image();
   img.className = className;
+  img.loading = eager ? "eager" : "lazy";
   img.src = space.cover;
   img.alt = `${space.name}: rendered view of the 3D reconstruction`;
   img.decoding = "async";
-  img.loading = "lazy";
   img.width = 960;
   img.height = 540;
   return img;
@@ -197,22 +199,6 @@ function renderHero() {
     bg.src = lead.cover;
     bg.hidden = false;
   }
-  const stack = $("ex-stack");
-  stack.replaceChildren();
-  spaces.slice(0, 3).forEach((space, i) => {
-    const button = el("button", "ex-stack-card");
-    button.type = "button";
-    button.style.setProperty("--i", String(i));
-    button.setAttribute("aria-label", `Open ${space.name}`);
-    const img = coverImage(space, "ex-stack-img");
-    if (img instanceof HTMLImageElement) img.loading = "eager";
-    const label = el("span", "ex-stack-label");
-    label.append(el("span", null, `No. ${pad(i + 1)}`), el("b", null, space.name));
-    button.append(img, label);
-    button.addEventListener("click", () => enter(i, button));
-    stack.append(button);
-  });
-  stack.hidden = !spaces.length;
   renderStats();
 }
 
@@ -247,7 +233,7 @@ function buildCard(space, index) {
 
   const media = el("div", "ex-card-media");
   media.dataset.spot = ""; // fx.js feeds the pointer position for the hover light
-  const cover = coverImage(space, "ex-card-img is-active");
+  const cover = coverImage(space, "ex-card-img is-active", index < EAGER_CARDS);
   media.append(cover, el("span", "ex-card-index", `No. ${pad(index + 1)}`));
   const dots = el("span", "ex-card-dots");
   dots.setAttribute("aria-hidden", "true");
@@ -353,13 +339,13 @@ function applyFilters() {
   cards.forEach((card, i) => { card.hidden = !shown.has(i); });
   list.forEach(({ index }, order) => {
     const card = cards[index];
-    card.dataset.layout = LAYOUTS[order % LAYOUTS.length];
     card.style.setProperty("--d", `${Math.min(order, 4) * 90}ms`);
     grid.append(card);
   });
   for (const chip of $("ex-filters").children) chip.setAttribute("aria-pressed", String(chip.dataset.category === filter.category));
   const total = spaces.length;
-  $("ex-count").textContent = list.length === total ? `${pad(total)} ${total === 1 ? "space" : "spaces"}` : `${list.length} of ${total} spaces`;
+  // The badge above the grid already gives the total; the count speaks up only while filtering.
+  $("ex-count").textContent = list.length === total ? "" : `${list.length} of ${total} spaces`;
   $("ex-empty").hidden = list.length > 0;
 }
 
@@ -454,7 +440,7 @@ function setupControls() {
     if (!target) return;
     e.preventDefault();
     scrollToTarget(target);
-    history.replaceState(history.state, "", a.getAttribute("href") === "#home" ? location.pathname + location.search : a.getAttribute("href"));
+    history.replaceState(history.state, "", a.getAttribute("href") === "#spaces" ? location.pathname + location.search : a.getAttribute("href"));
   });
   $("ex-open-file")?.addEventListener("click", () => $("file-input")?.click());
   scroller.addEventListener("scroll", onScroll, { passive: true });

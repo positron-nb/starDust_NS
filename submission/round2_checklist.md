@@ -10,7 +10,7 @@ Source: the organisers' Round 2 submission guidelines and their sample Drive fol
 |---|---|---|
 | `links.txt` with exactly the 6 keys (`DRIVE_FOLDER`, `LIVE_WEB_APP`, `GITHUB_REPO`, `ABSTRACT_PDF`, `WALKTHROUGH_VIDEO`, `RAW_CAPTURE_FOLDER`) | Draft: 2 of 6 filled; the 4 Drive links come after upload | `submission/round2_drive/links.txt` |
 | Abstract PDF, ≤ 5 pages, page 1 starts with team ID, team name and every member's name, college, current year and programme | Draft, 5 pages. Missing: colleges, years and programmes, roles, phone model, tape measurements, FPS and load time, final commit, new rooms | `submission/round2_abstract/abstract_round2.html` → `Abstract_TM-AFF7A2B2207.pdf` (`scripts/render_pdf.ps1 … -MaxPages 5`) |
-| Raw capture: unedited videos named `R<nn>_<floor>_<Room>.mp4` and `capture_log.csv` with one row per file | room2 video available (`capture/room2.mp4`, 10.8 GB). Missing: floor, phone model, lighting, original file name, the new rooms | `submission/round2_drive/raw_capture/` |
+| Raw capture: unedited videos named `R<nn>_<floor>_<Room>.mp4` and `capture_log.csv` with one row per file | Both videos available: Room 1 = `Downloads/20261129_205151.mp4` (8.1 GB), Room 2 = `capture/room2.mp4` (10.8 GB). Missing: floor, phone model, Room 2's lighting and original file name | `submission/round2_drive/raw_capture/` |
 | Narrated video, 3:00–5:00, own voice, covering approach and walkthrough of all rooms | Script ready; to record after the new rooms are live | `submission/round2_demo_storyboard.md` |
 
 ## Other requirements
@@ -21,7 +21,7 @@ Source: the organisers' Round 2 submission guidelines and their sample Drive fol
 | GitHub repo **public**, `GITHUB_REPO` pointing to the Round 2 branch | Branch done; **repo still private** | `round2` = `main` at `90fe310` (pushed 27 Nov). The team switches visibility to public. |
 | README with setup steps, a dependency file, sample data in a test folder, credits, no API keys | Done | `README.md`, `package.json`, `requirements.txt`, `test/sample_data/synthetic_room.ply`, `references.md`; secret scan found nothing |
 | Own space only; no public datasets, pre-trained scenes or AI-generated models | Done | Declared on abstract page 1 |
-| **Complete rooms (multiple rooms/floors), not single objects** | Done: 2 rooms, 1 floor | room2 (furnished two-bed room) and room3 (under-construction 4-seater room, added 30 Nov), each its own space in the library with POIs, search and navigation. No corridor video. |
+| **Complete rooms (multiple rooms/floors), not single objects** | Done: 2 rooms, 1 floor | Room 1 (under-construction 4-seater room, run `room3`) and Room 2 (furnished 2-seater hostel room, run `room2`), each its own space in the library with POIs, search and navigation. No corridor video. |
 | Abstract, code, video and demo show the same implementation | Pending | Fill in the final commit on abstract page 5 after the last change |
 | Only tools that allow commercial use, all credited | Done | `references.md`. Vercel Hobby is non-commercial hosting; this is disclosed. |
 

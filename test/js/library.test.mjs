@@ -10,8 +10,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const { spaces } = JSON.parse(readFileSync(join(root, "public/models/spaces.json"), "utf8"));
 
 const LIB = [
-  { id: "a", name: "Room 02", category: "Hostel room", captured: "2026-10-30", gaussians: 1322884, description: "beds and study desks" },
-  { id: "b", name: "Room 03", category: "Under construction", captured: "2026-11-29", gaussians: 405560, tagline: "A room in the making." },
+  { id: "a", name: "Room 2", category: "Hostel room", captured: "2026-10-30", gaussians: 1322884, description: "beds and study desks" },
+  { id: "b", name: "Room 1", category: "Under construction", captured: "2026-11-29", gaussians: 405560, tagline: "A room in the making." },
   { id: "c", name: "Room 10", category: "Archive", captured: "2026-10-29", gaussians: 2133204 },
 ].map((s) => ({ ...s, manifest: `models/${s.id}.json` }));
 
@@ -43,6 +43,6 @@ test("category filter and the four sort orders keep the original index", () => {
   assert.deepEqual(filterSpaces(LIB, { category: "Archive" }).map((x) => x.index), [2]);
   assert.deepEqual(filterSpaces(LIB, { sort: "newest" }).map((x) => x.space.id), ["b", "a", "c"]);
   assert.deepEqual(filterSpaces(LIB, { sort: "detail" }).map((x) => x.space.id), ["c", "a", "b"]);
-  assert.deepEqual(filterSpaces(LIB, { sort: "name" }).map((x) => x.space.name), ["Room 02", "Room 03", "Room 10"]);
+  assert.deepEqual(filterSpaces(LIB, { sort: "name" }).map((x) => x.space.name), ["Room 1", "Room 2", "Room 10"]);
   assert.deepEqual(filterSpaces(LIB).map((x) => x.space.id), ["a", "b", "c"]);
 });

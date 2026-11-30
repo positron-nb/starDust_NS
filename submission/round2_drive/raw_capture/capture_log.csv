@@ -1,3 +1,3 @@
 file,room,floor,device,resolution_fps,exposure_focus_locked,lighting,capture_date,duration,original_phone_filename,notes
-R01_TODO-FLOOR_HostelRoom.mp4,Hostel room (room2),TODO-FLOOR,TODO-PHONE-MODEL (Android 17),4K 30fps (3840x2160 HEVC),yes,TODO-LIGHTING,2026-10-30,15:01,TODO-ORIGINAL-NAME,perimeter loops + corners; source of the room2 model
-R02_TODO-FLOOR_ConstructionRoom.mp4,Under-construction 4-seater room (room3),TODO-FLOOR,TODO-PHONE-MODEL (Android 17),4K 30fps (3840x2160 HEVC),TODO-CONFIRM,night; room tube lights on,2026-11-29,12:01,20261129_205151.mp4,empty room under construction; source of the room3 model
+R01_TODO-FLOOR_Room1.mp4,Room 1 · 4-seater room under construction,TODO-FLOOR,TODO-PHONE-MODEL (Android 17),4K 30fps (3840x2160 HEVC),TODO-CONFIRM,night; room tube lights on,2026-11-29,12:01,20261129_205151.mp4,empty room under construction; source of the Room 1 model (run room3)
+R02_TODO-FLOOR_Room2.mp4,Room 2 · furnished 2-seater hostel room,TODO-FLOOR,TODO-PHONE-MODEL (Android 17),4K 30fps (3840x2160 HEVC),yes,TODO-LIGHTING,2026-10-30,15:01,TODO-ORIGINAL-NAME,perimeter loops + corners; source of the Room 2 model (run room2)

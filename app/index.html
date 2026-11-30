@@ -18,41 +18,28 @@
     <section id="exhibition" class="exhibition" aria-label="StarDust: real spaces in 3D" data-spotlight>
       <div class="ex-progress" aria-hidden="true"><i></i></div>
       <header class="ex-nav">
-        <a class="ex-brand" href="#home" aria-label="StarDust, back to top">
+        <a class="ex-brand" href="#spaces" aria-label="StarDust, back to top">
           <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3l3.4 8.1L28 12.3l-6.5 5.7 2 8.6L16 22l-7.5 4.6 2-8.6L4 12.3l8.6-1.2z" /></svg></span>
           <span>StarDust</span>
         </a>
         <nav class="ex-links" aria-label="Sections"><a href="#spaces" aria-current="false">Spaces</a><a href="#technology" aria-current="false">Technology</a><a href="#about" aria-current="false">About</a></nav>
-        <a class="ex-cta" href="#spaces">Enter a space <span aria-hidden="true">↘</span></a>
+        <a class="ex-cta" href="#technology">How it works <span aria-hidden="true">↘</span></a>
       </header>
 
       <div id="ex-scroll" class="ex-scroll" tabindex="-1">
         <div id="ex-content" class="ex-content">
-          <section id="home" class="ex-hero" aria-labelledby="ex-title">
+          <!-- The first screen is the library itself: every space is one click away on arrival. -->
+          <section id="spaces" class="ex-hero ex-library" aria-labelledby="ex-title">
             <div class="ex-hero-bg" aria-hidden="true"><img id="ex-hero-bg" alt="" hidden /></div>
-            <div class="ex-hero-copy">
-              <p class="ex-eyebrow" data-reveal><span class="ex-dot"></span> Real spaces · Filmed on a phone · Walkable in 3D</p>
-              <h1 id="ex-title" class="ex-title" data-split>Reality, <em>reconstructed.</em></h1>
-              <p class="ex-lede" data-reveal style="--d: 120ms">StarDust turns an ordinary phone video of a room into a photorealistic 3D space. Walk through it in your browser, find what is inside, and follow a path that goes around the furniture.</p>
-              <div class="ex-actions" data-reveal style="--d: 220ms">
-                <a class="btn primary ex-primary" href="#spaces" data-magnetic>Explore the spaces <span aria-hidden="true">↘</span></a>
-                <a class="ex-link" href="#technology">How it works <span aria-hidden="true">→</span></a>
+            <div class="ex-library-head">
+              <div class="ex-hero-copy">
+                <p class="ex-eyebrow" data-reveal><span class="ex-dot"></span> StarDust · Real spaces in 3D</p>
+                <h1 id="ex-title" class="ex-title" data-split>Reality, <em>reconstructed.</em></h1>
+                <p class="ex-lede" data-reveal style="--d: 120ms">Every space has a story. Choose a room, filmed on a phone and rebuilt in 3D, and step inside.</p>
               </div>
-              <dl id="ex-stats" class="ex-stats" data-reveal style="--d: 320ms"></dl>
+              <p class="ex-badge" data-reveal style="--d: 160ms"><span id="ex-total">00</span> spaces available</p>
             </div>
-            <div id="ex-stack" class="ex-stack" data-tilt aria-label="Featured spaces" hidden></div>
-            <a class="ex-scroll-cue" href="#spaces" aria-label="Scroll to the spaces"><span>Scroll</span><i aria-hidden="true"></i></a>
-          </section>
-
-          <section id="spaces" class="ex-gallery" aria-labelledby="ex-gallery-title">
-            <div class="ex-section-head">
-              <div>
-                <p class="ex-eyebrow" data-reveal>The collection · <span id="ex-total">00</span> spaces</p>
-                <h2 id="ex-gallery-title" class="ex-h2" data-split>Every space has <em>a story.</em></h2>
-              </div>
-              <p class="ex-lede" data-reveal style="--d: 120ms">A collection of real-world spaces, reconstructed in 3D and ready to explore. Open one to walk through it.</p>
-            </div>
-            <div class="ex-controls" data-reveal>
+            <div class="ex-controls" data-reveal style="--d: 200ms">
               <label class="ex-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="ex-search" type="search" placeholder="Search spaces" autocomplete="off" spellcheck="false" aria-label="Search spaces by name or description" /></label>
               <div id="ex-filters" class="ex-filters" role="group" aria-label="Filter by category" hidden></div>
               <label class="ex-sort"><span>Sort</span><select id="ex-sort" aria-label="Sort spaces"><option value="collection">Collection order</option><option value="newest">Newest capture</option><option value="detail">Most Gaussians</option><option value="name">Name</option></select></label>
@@ -60,6 +47,7 @@
             </div>
             <div id="ex-grid" class="ex-grid"></div>
             <div id="ex-empty" class="ex-empty" hidden><p>No space matches that search.</p><button id="ex-clear" class="btn ghost" type="button">Show all spaces</button></div>
+            <a class="ex-scroll-cue" href="#technology" aria-label="Scroll to how it works"><span>How it works</span><i aria-hidden="true"></i></a>
           </section>
 
           <section id="technology" class="ex-tech" aria-labelledby="ex-tech-title">
@@ -68,13 +56,14 @@
                 <p class="ex-eyebrow" data-reveal>The technology</p>
                 <h2 id="ex-tech-title" class="ex-h2" data-split>From a phone video to a room <em>you can walk into.</em></h2>
               </div>
-              <p class="ex-lede" data-reveal style="--d: 120ms">No scanner and no 3D modelling. Five steps take a video to a space in your browser. Room 02 and Room 03 were processed end to end on one laptop GPU.</p>
+              <p class="ex-lede" data-reveal style="--d: 120ms">No scanner and no 3D modelling. Five steps take a video to a space in your browser. Room 1 and Room 2 were processed end to end on one laptop GPU.</p>
             </div>
+            <dl id="ex-stats" class="ex-stats" data-reveal></dl>
             <ol id="ex-steps" class="ex-steps">
-              <li class="ex-step"><span class="ex-step-num">01</span><div><h3>Capture</h3><p>One unedited video per room, filmed on a phone with the main lens and exposure locked: slow loops along the walls and a pause at every corner.</p></div><dl class="ex-spec"><div><dt>Room 02</dt><dd>15 min 1 s · 4K 30 fps</dd></div><div><dt>Room 03</dt><dd>12 min 1 s · 4K 30 fps</dd></div></dl></li>
-              <li class="ex-step"><span class="ex-step-num">02</span><div><h3>Frames</h3><p>Our scripts keep the sharpest frame from every three and reject blurred, dark, textureless and duplicate frames before anything else runs.</p></div><dl class="ex-spec"><div><dt>Room 02</dt><dd>1,803 → 1,486 frames</dd></div><div><dt>Room 03</dt><dd>902 → 575 frames</dd></div></dl></li>
-              <li class="ex-step"><span class="ex-step-num">03</span><div><h3>Camera poses</h3><p>COLMAP matches features across the frames on the GPU and recovers where the phone was for each one.</p></div><dl class="ex-spec"><div><dt>Room 02</dt><dd>1,474 / 1,486 registered</dd></div><div><dt>Room 03</dt><dd>574 / 575 registered</dd></div></dl></li>
-              <li class="ex-step"><span class="ex-step-num">04</span><div><h3>Gaussian splats</h3><p>nerfstudio's Splatfacto with gsplat fits small coloured Gaussians until they reproduce every frame, with pose refinement, exposure correction and anti-aliasing.</p></div><dl class="ex-spec"><div><dt>Room 02</dt><dd>1.32 M Gaussians · 25.3 MB</dd></div><div><dt>Room 03</dt><dd>406 K Gaussians · 7.2 MB</dd></div></dl></li>
+              <li class="ex-step"><span class="ex-step-num">01</span><div><h3>Capture</h3><p>One unedited video per room, filmed on a phone with the main lens and exposure locked: slow loops along the walls and a pause at every corner.</p></div><dl class="ex-spec"><div><dt>Room 1</dt><dd>12 min 1 s · 4K 30 fps</dd></div><div><dt>Room 2</dt><dd>15 min 1 s · 4K 30 fps</dd></div></dl></li>
+              <li class="ex-step"><span class="ex-step-num">02</span><div><h3>Frames</h3><p>Our scripts keep the sharpest frame from every three and reject blurred, dark, textureless and duplicate frames before anything else runs.</p></div><dl class="ex-spec"><div><dt>Room 1</dt><dd>902 → 575 frames</dd></div><div><dt>Room 2</dt><dd>1,803 → 1,486 frames</dd></div></dl></li>
+              <li class="ex-step"><span class="ex-step-num">03</span><div><h3>Camera poses</h3><p>COLMAP matches features across the frames on the GPU and recovers where the phone was for each one.</p></div><dl class="ex-spec"><div><dt>Room 1</dt><dd>574 / 575 registered</dd></div><div><dt>Room 2</dt><dd>1,474 / 1,486 registered</dd></div></dl></li>
+              <li class="ex-step"><span class="ex-step-num">04</span><div><h3>Gaussian splats</h3><p>nerfstudio's Splatfacto with gsplat fits small coloured Gaussians until they reproduce every frame, with pose refinement, exposure correction and anti-aliasing.</p></div><dl class="ex-spec"><div><dt>Room 1</dt><dd>406 K Gaussians · 7.2 MB</dd></div><div><dt>Room 2</dt><dd>1.32 M Gaussians · 25.3 MB</dd></div></dl></li>
               <li class="ex-step"><span class="ex-step-num">05</span><div><h3>In your browser</h3><p>three.js and the Spark renderer draw the splats in real time. A floor grid built from the same splats gives labelled places, search, collision, and A* routes that go around furniture.</p></div><dl class="ex-spec"><div><dt>Places</dt><dd>9 per room</dd></div><div><dt>Routes</dt><dd>Every pair of places tested</dd></div></dl></li>
             </ol>
           </section>
@@ -95,7 +84,7 @@
             </div>
           </section>
 
-          <footer class="ex-footer"><span>StarDust</span><span>Phone video → 3D Gaussian splats</span><a href="#home">Back to top <span aria-hidden="true">↑</span></a></footer>
+          <footer class="ex-footer"><span>StarDust</span><span>Phone video → 3D Gaussian splats</span><a href="#spaces">Back to top <span aria-hidden="true">↑</span></a></footer>
         </div>
       </div>
     </section>
@@ -156,7 +145,7 @@
           <img id="hero-preview" src="/images/room2-view-0.jpg" alt="Room2 reconstructed window wall and workspace" />
           <div id="room-list" class="room-list" aria-label="Choose a room" hidden></div>
           <div class="visual-footer"><div><span class="eyebrow">CAPTURED, NOT MODELLED</span><h2>A familiar place.<br/>An unfamiliar perspective.</h2></div><span class="visual-star" aria-hidden="true">✦</span></div>
-          <div class="visual-note"><span><i></i> 3D Gaussian Splatting</span><span id="space-kind">Room 02 · Indoor</span></div>
+          <div class="visual-note"><span><i></i> 3D Gaussian Splatting</span><span id="space-kind">Real capture</span></div>
         </div>
       </div>
       <footer class="intro-footer"><span>BUILT BY StarDust</span><span>PHONE VIDEO → 3D GAUSSIAN SPLATS</span><a href="https://github.com/positron-nb/starDust_NS" target="_blank" rel="noreferrer">Behind the scenes ↗</a></footer>

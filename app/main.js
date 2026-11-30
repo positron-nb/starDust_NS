@@ -239,7 +239,7 @@ function renderLobby() {
   if (space.cover && backdrop.getAttribute("src") !== space.cover) backdrop.src = space.cover;
 }
 
-// "Room 03" with the space's tagline as the highlighted line; built from text nodes, never markup.
+// "Room 1" with the space's tagline as the highlighted line; built from text nodes, never markup.
 function setRoomTitle(space) {
   const em = document.createElement("em");
   em.textContent = space.tagline || "ready to explore.";

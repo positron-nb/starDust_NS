@@ -19,7 +19,7 @@ export const DEFAULTS = Object.freeze({
   nav: null, // walkable-floor grid from scripts/build_navgrid.py, e.g. "models/room.nav.json"
   pois: null, // points of interest, e.g. "models/room.pois.json"
   views: null, // curated viewpoints with preview images, e.g. "models/room.views.json"
-  title: null, // display name shown in the viewer, e.g. "Room 02 · Indoor"; falls back to `name`
+  title: null, // display name shown in the viewer, e.g. "Room 2 · Hostel room"; falls back to `name`
 });
 
 const PROVENANCE = ["reconstruction", "synthetic", "unknown"];
