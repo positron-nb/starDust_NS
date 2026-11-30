@@ -111,20 +111,17 @@
       "name": "Door",
       "category": "Entrance",
       "icon": "⇥",
-      "description": "Wooden entrance door with a latch, padlock and a small purple mirror.",
+      "description": "Wooden entrance door.",
       "keywords": [
         "exit",
         "entrance",
         "entry",
-        "way out",
-        "mirror",
-        "lock",
-        "latch"
+        "way out"
       ],
       "anchor": [
-        0.05,
-        -0.15,
-        1.0
+        0.92,
+        -0.3,
+        0.92
       ],
       "radius": 0.45
     },
@@ -133,18 +130,21 @@
       "name": "Wardrobe",
       "category": "Storage",
       "icon": "▥",
-      "description": "Wooden wardrobe next to the door.",
+      "description": "Brown wardrobe with a latch and padlock, a small purple mirror above it and toiletries on top.",
       "keywords": [
         "cupboard",
         "almirah",
         "closet",
         "storage",
-        "clothes"
+        "clothes",
+        "lock",
+        "latch",
+        "mirror"
       ],
       "anchor": [
-        0.92,
-        -0.3,
-        0.92
+        0.05,
+        -0.15,
+        1.0
       ],
       "radius": 0.45
     },
