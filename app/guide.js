@@ -520,6 +520,22 @@ export function createGuide({ THREE, scene, camera, canvas, state, toast, applyL
   guide.mapExtent = mapExtent;
   guide.setMapProjection = setMapProjection;
   guide.byId = (id) => guide.pois.find((p) => p.id === id) || null;
+  guide.jumpTo = jumpTo;
+  /** Replace the places (used by the in-browser place editor); labels, search and map follow. */
+  guide.setPois = (pois) => {
+    const keep = (p) => p && pois.find((q) => q.id === p.id);
+    if (guide.target && !keep(guide.target)) stopNavigation(false);
+    const selected = keep(guide.selected) || null;
+    for (const { node } of labels) node.remove();
+    labels = [];
+    guide.pois = pois;
+    buildLabels();
+    renderResults(el.input.value);
+    document.body.classList.toggle("has-guide", pois.length > 0);
+    select(selected);
+    if (guide.target) { guide.target = keep(guide.target); replan(); }
+    drawMap();
+  };
   guide.setVisible = (visible) => {
     guide.visible = visible;
     el.layer.hidden = !visible;

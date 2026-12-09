@@ -1,0 +1,116 @@
+# Finale runbook: new venue to live platform in one session
+
+Round 3 (16 Dec, IIT Bombay): capture an assigned venue, reconstruct it, tag its places and
+deploy, all on site. This is the tested path, with the time each step took on our laptop
+(RTX 5060 Laptop 8 GB, Ryzen 9, 16 GB RAM).
+
+| Step | Command | Time (test: 12 min video) |
+|---|---|---|
+| 1. Capture | phone, SOP below | ≈ length of the walk |
+| 2. Copy to the laptop | USB cable, into `capture\` | 2–5 min |
+| 3. Frames, poses, training, web | `scripts\venue.ps1` (one command) | **55 min 35 s** |
+| 4. Tag places | browser, `?space=<id>&edit` | 10–15 min |
+| 5. Deploy | `git push` (Vercel) | 2 min |
+
+## 0. Before leaving for the venue
+
+- Laptop, charger, extension board; phone charged, plus a power bank and a USB-C cable.
+- `npm install` done, WSL (`wsl -l` shows Ubuntu-22.04) and `tools\colmap` present.
+- Run `.\scripts\venue.ps1 -Id dryrun -Name Dryrun -Video <any short video>` once at home.
+- The live site must not depend on the venue's Wi-Fi: keep `npm run build` + `npx vite preview` ready as a fallback (step 6).
+
+## 1. Capture (SOP)
+
+- Phone: main 1× lens, 4K 30 fps, **AE/AF lock** (long-press a mid-grey wall), landscape.
+- One video per room or corridor section, **4–8 minutes each**. Longer videos only add frames that
+  are thinned out anyway (the pipeline keeps at most 700).
+- Route per room: entrance view → slow loop along the walls facing the centre (pause 3 s in each
+  corner) → inner loop facing the walls → arcs around large furniture → a low pass and a raised
+  pass → back to the entrance.
+- Corridors: walk the centre line slowly, then come back along one side. Start and end every
+  video **inside the doorway of the neighbouring room**, so the videos overlap and COLMAP joins
+  them into one model.
+- Lighting on, people out of frame where possible, no mirrors pointed at the walk.
+- Check the clip on the phone before leaving the room: no shaking, no long stretches of blank wall.
+
+## 2. Copy
+
+Copy the videos (not via WhatsApp: it re-encodes) to `capture\`, e.g. `capture\lhc_a.mp4`,
+`capture\lhc_b.mp4`. Keep the originals: they are the raw data.
+
+## 3. One command
+
+```powershell
+.\scripts\venue.ps1 -Video capture\lhc_a.mp4,capture\lhc_b.mp4 -Id lhc -Name "LHC Hall 101" -Kind "Lecture hall" -First
+```
+
+It prints each stage and its time, and writes `data\runs\lhc\venue_metrics.json`.
+
+Measured on 9 Dec with Room 1's 12-minute 4K video (`-Iters 15000`): frames 2 min 56 s
+(1,442 extracted, 873 passed, 700 used), COLMAP 22 min 31 s (700 of 700 registered, exhaustive
+matching), training 30 min 0 s, web 8 s, register under 1 s. **Total 55 min 35 s.**
+Most of the COLMAP time is exhaustive matching, which grows with the square of the frame count:
+`-MaxFrames 450` should roughly halve it (estimate, not yet measured).
+
+| Stage | What happens | Watch for |
+|---|---|---|
+| frames | sharpest of every 3 frames at 2 fps, GPU decode, quality gate, thinned to ≤ 700 | "passed" well below "extracted" means blur: walk slower next time |
+| colmap | camera poses on the GPU, global mapper | registered ≥ 90 %; below 70 % a part of the venue is missing |
+| train | Splatfacto in WSL, `-Iters` steps (default 20,000) | log in `data\runs\lhc\train.log` |
+| web | SPZ, floor levelling, scale, walk outline, floor grid | room size printed by calibration must be believable |
+| register | gallery entry, cover, empty places file | — |
+
+- **Resume** after a failure: same command with `-SkipTo colmap|train|web|register` (no `-Video`).
+- **Short on time:** `-Iters 10000` (about half the training time, a little softer).
+- **Known size** (e.g. a 0.9 m door measured in the model): `-SkipTo web -MetresPerUnit <m per unit>`.
+- **Do not** run anything else on the GPU while it works (a browser test crashed COLMAP once).
+
+## 4. Tag places in the browser
+
+```powershell
+npm run dev
+```
+
+Open `http://localhost:5173/?space=lhc&edit`, click **Step inside**, then:
+
+- **Add place**, then click the object in the room; or, while walking, aim the crosshair and press **P**.
+  The click is cast into the splats, so the label sits on the real surface.
+- Name it, pick a category (icon follows), add search words (e.g. "toilet, restroom, washroom"),
+  set its size. Labels, search, minimap and routes update immediately.
+- **Shift+P** moves the selected place to the crosshair; **Glide there** checks the route.
+- **Save** writes `public\models\lhc.pois.json` directly (dev server). Unsaved work survives a
+  reload (the browser offers to restore it).
+
+Then check: search finds every place, **G** draws a route that goes around furniture, **T** walks it.
+
+## 5. Deploy
+
+```powershell
+npm test
+git add public/models/lhc.* public/models/spaces.json public/images/lhc-cover.jpg
+git commit -m "Add the LHC venue"
+git push origin main
+```
+
+Vercel rebuilds in about a minute: `https://stardust-ns.vercel.app/?space=lhc`. Keep each model
+under about 90 MB (Vercel Hobby limit 100 MB per file).
+
+## 6. Offline fallback for the demo
+
+```powershell
+npm run build
+npx vite preview --port 4173
+```
+
+Then demo from `http://localhost:4173/?space=lhc`. Record a 2-minute screen capture of the
+walkthrough, search and route as a last resort.
+
+## Answers for the Q&A (have the numbers from `venue_metrics.json` ready)
+
+- **Capture efficiency:** one video per room, fixed route, AE/AF lock; overlap at doorways joins rooms.
+- **Turnaround:** the stage times above, end to end on one laptop, no cloud.
+- **Path accuracy:** floor grid from the splats themselves (obstacle = splats in the body-height
+  band), A* with clearance and wall cost, replanned every 0.3 s; tests check every place-to-place
+  route stays on walkable cells.
+- **Scalability:** frames are capped (700 per run), COLMAP global mapper scales to thousands of
+  images, each building section can be its own space in the library; large venues split by floor.

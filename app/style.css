@@ -718,3 +718,29 @@ body.dropping::after { z-index: 75; }
   .ex-library .ex-card-body { padding-top: 12px; }
   .ex-library .ex-card h3 { font-size: 26px; }
 }
+
+/* ---------- Place editor (?edit, app/editor.js) ---------- */
+.editor { --glass: rgb(var(--ink-rgb) / 0.78); position: fixed; top: 92px; left: 28px; z-index: 25; width: 320px; max-height: calc(100vh - 330px); overflow: auto; padding: 16px; border-radius: 22px; display: flex; flex-direction: column; gap: 10px; }
+.editor.armed { border-color: rgb(var(--hl-rgb) / 0.8); box-shadow: 0 0 0 3px rgb(var(--hl-rgb) / 0.18), var(--shadow); }
+.editor .ed-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.editor .ed-head .eyebrow { margin: 0; color: var(--hl); font-size: 10px; }
+.editor .ed-head b { font-size: 12px; font-weight: 600; color: var(--muted); }
+.editor .ed-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.editor.armed .ed-hint { color: var(--hl); }
+.editor .ed-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.editor .btn { width: auto; min-height: 36px; padding: 7px 12px; font-size: 12.5px; }
+.editor .ed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.editor .ed-list li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; font-size: 13px; cursor: pointer; }
+.editor .ed-list li:hover { background: rgb(var(--paper-rgb) / 0.06); }
+.editor .ed-list li.on { background: rgb(var(--hl-rgb) / 0.14); }
+.editor .ed-list li i { font-style: normal; text-align: center; color: var(--hl); }
+.editor .ed-list li small { color: var(--faint); font-size: 11px; }
+.editor .ed-form { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.editor .ed-form label { display: grid; gap: 4px; font-size: 11.5px; color: var(--muted); }
+.editor .ed-form small { color: var(--faint); }
+.editor .ed-form input:not([type="range"]), .editor .ed-form textarea { width: 100%; box-sizing: border-box; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line-strong); background: rgb(var(--paper-rgb) / 0.05); font: 500 13px var(--font); resize: vertical; }
+.editor .ed-form input:focus, .editor .ed-form textarea:focus { outline: none; border-color: rgb(var(--hl-rgb) / 0.7); }
+.editor .ed-form input[type="range"] { accent-color: var(--hl); }
+.editor .ed-two { display: grid; grid-template-columns: 1fr 64px; gap: 8px; }
+body.ed-armed canvas { cursor: crosshair; }
+body.editing .view-caption, body.editing .scene-browser { display: none; }

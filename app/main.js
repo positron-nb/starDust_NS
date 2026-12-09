@@ -10,6 +10,7 @@ import { formatGaussians } from "./library.js";
 
 const params = new URLSearchParams(location.search);
 const CALIBRATE = params.has("calibrate");
+const EDIT = params.has("edit");
 let MANIFEST_URL = params.get("manifest") || "models/manifest.json"; // or the chosen space's manifest
 let spaces = [];     // space library from models/spaces.json (optional)
 let spaceIndex = -1; // library entry on screen; -1 when opened with ?manifest or without a library
@@ -296,7 +297,15 @@ async function loadGuide() {
   const wanted = params.get("poi");
   guide.pendingPoi = wanted ? guide.byId(wanted) : null;
   setMode(state.mode);
+  if (EDIT) {
+    // ?edit: tag places in the browser (app/editor.js, loaded only when asked for).
+    editor ??= (await import("./editor.js")).createEditor({
+      THREE, camera, canvas: ui.canvas, guide, getSplatMesh: () => splatMesh, getManifest: () => state.manifest, toast,
+    });
+    editor.attach(scene);
+  }
 }
+let editor = null;
 
 // ---------- Open a local model file (button or drag-and-drop; nothing leaves the browser) ----------
 const LOCAL_EXT = /\.(spz|ply|sog|splat|ksplat)$/i;

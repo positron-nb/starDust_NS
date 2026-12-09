@@ -48,19 +48,27 @@ def main() -> int:
     ap.add_argument("--max-width", type=int, default=1600, help="downscale so width <= this (default 1600)")
     ap.add_argument("--quality", type=int, default=2, help="ffmpeg JPEG qscale, 2=best (default 2)")
     ap.add_argument("--overwrite", action="store_true", help="clear out_dir first")
+    ap.add_argument("--append", action="store_true",
+                    help="add to a non-empty out_dir (several videos of one venue); use with --prefix")
+    ap.add_argument("--prefix", default="frame", help="output file name prefix (default 'frame')")
+    ap.add_argument("--ffmpeg", help="ffmpeg binary to use (default: the one bundled with imageio-ffmpeg)")
+    ap.add_argument("--hwaccel", help="ffmpeg -hwaccel value for GPU decoding, e.g. cuda or auto")
     args = ap.parse_args()
 
     if not args.video.is_file():
         print(f"error: video not found: {args.video}", file=sys.stderr)
         return 2
-    if args.out_dir.exists() and any(args.out_dir.iterdir()):
+    if args.out_dir.exists() and any(args.out_dir.iterdir()) and not args.append:
         if not args.overwrite:
-            print(f"error: {args.out_dir} is not empty (use --overwrite)", file=sys.stderr)
+            print(f"error: {args.out_dir} is not empty (use --overwrite or --append)", file=sys.stderr)
             return 2
         shutil.rmtree(args.out_dir)
     args.out_dir.mkdir(parents=True, exist_ok=True)
+    if args.append and any(args.out_dir.glob(f"{args.prefix}_*.jpg")):
+        print(f"error: {args.out_dir} already has {args.prefix}_*.jpg; use another --prefix", file=sys.stderr)
+        return 2
 
-    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+    ffmpeg = args.ffmpeg or imageio_ffmpeg.get_ffmpeg_exe()
     duration = probe_duration(ffmpeg, args.video)
     t0 = time.time()
     oversample = max(1, args.oversample)
@@ -69,7 +77,8 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="ns_frames_") as tmp:
         tmp_dir = Path(tmp)
         vf = f"fps={decode_fps},scale='min({args.max_width},iw)':-2"
-        cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-i", str(args.video),
+        hw = ["-hwaccel", args.hwaccel] if args.hwaccel else []
+        cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", *hw, "-i", str(args.video),
                "-vf", vf, "-qscale:v", str(args.quality), str(tmp_dir / "cand_%06d.jpg")]
         print("running:", " ".join(cmd))
         subprocess.run(cmd, check=True)
@@ -83,7 +92,7 @@ def main() -> int:
             group = candidates[i:i + oversample]
             scored = [(laplacian_variance(load_gray(p)), p) for p in group]
             score, best = max(scored, key=lambda x: x[0])
-            dst = args.out_dir / f"frame_{len(kept) + 1:05d}.jpg"
+            dst = args.out_dir / f"{args.prefix}_{len(kept) + 1:05d}.jpg"
             shutil.move(str(best), dst)
             kept.append({"file": dst.name, "sharpness": round(score, 2), "source": best.name})
 
@@ -97,9 +106,10 @@ def main() -> int:
         "elapsed_s": round(time.time() - t0, 1),
         "frames": kept,
     }
-    (args.out_dir.parent / "extract_report.json").write_text(json.dumps(report, indent=2))
+    name = "extract_report.json" if args.prefix == "frame" else f"extract_report_{args.prefix}.json"
+    (args.out_dir.parent / name).write_text(json.dumps(report, indent=2))
     print(f"kept {len(kept)} of {len(candidates)} candidate frames -> {args.out_dir}")
-    print(f"report: {args.out_dir.parent / 'extract_report.json'}")
+    print(f"report: {args.out_dir.parent / name}")
     return 0
 
 
