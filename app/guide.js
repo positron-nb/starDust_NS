@@ -2,7 +2,7 @@
 // Uses the floor grid from scripts/build_navgrid.py (app/nav.js) and a POI file listed in the
 // scene manifest. Everything here is optional: a model without nav/pois simply has no guide.
 import {
-  constrainToGrid, decodeNavGrid, nearestWalkable, nextInstruction, pathLength, planRoute, pointAlong, searchPois, walkableAt,
+  constrainToGrid, decodeNavGrid, nearestWalkable, nextInstruction, pathLength, routeDirections, planRoute, pointAlong, searchPois, walkableAt,
 } from "./nav.js";
 
 const BODY_RADIUS = 0.06;        // world units; clearance a walking visitor needs
@@ -22,7 +22,7 @@ export function createGuide({ THREE, scene, camera, canvas, state, toast, applyL
     card: $("poi-card"), cardIcon: $("poi-icon"), cardName: $("poi-name"), cardCat: $("poi-category"),
     cardDesc: $("poi-description"), cardPhoto: $("poi-photo"), cardRoute: $("poi-route"), btnGuide: $("poi-guide"), btnJump: $("poi-jump"),
     btnClose: $("poi-close"), banner: $("nav-banner"), bannerText: $("nav-text"), bannerMeta: $("nav-meta"),
-    btnAuto: $("nav-auto"), btnStop: $("nav-stop"), aim: $("aim-label"),
+    btnAuto: $("nav-auto"), btnSteps: $("nav-steps-btn"), steps: $("nav-steps"), btnStop: $("nav-stop"), aim: $("aim-label"),
     mapFloor: $("map-floor"), mapPath: $("map-path"), mapPois: $("map-pois"), mapGoal: $("map-goal"),
   };
 
@@ -210,8 +210,41 @@ export function createGuide({ THREE, scene, camera, canvas, state, toast, applyL
     beam.scale.y = BEACON_HEIGHT;
     setBeaconVisible(guide.visible);
     el.bannerText.textContent = guide.target.name;
-    el.bannerMeta.textContent = `${fmtDist(length)} · ${fmtTime(length)} · ${nextInstruction(points)}`;
+    el.bannerMeta.textContent = `${fmtDist(length)} · ${fmtTime(length)} · ${nextInstruction(points, "", guide.pois)}`;
+    renderSteps(points);
     drawMap();
+  }
+
+  // Google-Maps-style list of every step from where you stand; the first row is the next move.
+  const TURN_ICON = { start: "↑", "slight-left": "↖", left: "←", "sharp-left": "↙", "slight-right": "↗", right: "→", "sharp-right": "↘", arrive: "◎" };
+  let stepsKey = "";
+  function renderSteps(points) {
+    el.steps.hidden = !stepsOpen || !guide.target;
+    if (el.steps.hidden) return;
+    const dirs = routeDirections(points, { pois: guide.pois, goal: guide.target });
+    const key = dirs.map((d) => `${d.text}|${d.at.toFixed(1)}`).join(";");
+    if (key === stepsKey) return; // replanned every 0.3 s: only touch the page when something changed
+    stepsKey = key;
+    el.steps.replaceChildren(...dirs.map((d, i) => {
+      const li = document.createElement("li");
+      li.className = i === 0 ? "now" : "";
+      const icon = document.createElement("i"); icon.textContent = TURN_ICON[d.turn] || "•";
+      const body = document.createElement("div");
+      const t = document.createElement("b"); t.textContent = d.text;
+      const sub = document.createElement("span");
+      sub.textContent = i === 0 ? (d.detail || "") : `in ${fmtDist(d.at)}${d.detail ? ` · ${d.detail}` : ""}`;
+      body.append(t, sub);
+      li.append(icon, body);
+      return li;
+    }));
+  }
+  let stepsOpen = false;
+  function toggleSteps(open = !stepsOpen) {
+    stepsOpen = open;
+    el.btnSteps.setAttribute("aria-pressed", String(open));
+    stepsKey = "";
+    if (guide.route) renderSteps(guide.route.points);
+    else el.steps.hidden = true;
   }
 
   function stopNavigation(announce = true) {
@@ -221,6 +254,7 @@ export function createGuide({ THREE, scene, camera, canvas, state, toast, applyL
     routeMesh.visible = false;
     setBeaconVisible(false);
     el.banner.hidden = true;
+    el.steps.hidden = true;
     document.body.classList.remove("navigating");
     if (guide.selected) el.btnGuide.textContent = "Guide me there";
     drawMap();
@@ -434,6 +468,7 @@ export function createGuide({ THREE, scene, camera, canvas, state, toast, applyL
   el.btnClose.addEventListener("click", () => select(null));
   el.btnStop.addEventListener("click", () => stopNavigation());
   el.btnAuto.addEventListener("click", toggleAuto);
+  el.btnSteps.addEventListener("click", () => toggleSteps());
 
   window.addEventListener("keydown", (e) => {
     if (!guide.visible || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;

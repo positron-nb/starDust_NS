@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { alignFromPoses, arToModel, forwardOfYaw, modelToAr, modelToAr3, rotateAlignment } from "../../app/ar-math.js";
-import { nextInstruction, routeSteps } from "../../app/nav.js";
+import { nextInstruction, routeDirections, routeSteps } from "../../app/nav.js";
 
 const close = (a, b, eps = 1e-9) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < eps, `${a} vs ${b}`));
 
@@ -39,4 +39,16 @@ test("route steps name the turns in walking order", () => {
   assert.equal(nextInstruction([[0, 0], [0, -2.5]], "Door"), "Straight on 2.5 m to Door");
   assert.equal(nextInstruction([[0, 0], [0, -0.3]], "Door"), "You have arrived: Door");
   assert.deepEqual(routeSteps([[0, 0], [0, -1], [0.2, -2]]).map((s) => s.turn), ["arrive"]); // an 11° bend is straight
+});
+
+test("directions list every step and name a nearby place at each turn", () => {
+  const pts = [[0, 0], [0, -3], [2, -3], [2, -4]];
+  const desk = { name: "Study desk", anchor: [-0.5, 0.7, -3.3] };
+  const door = { name: "Door", anchor: [2, 1, -4.2] };
+  const dirs = routeDirections(pts, { pois: [desk, door], goal: door });
+  assert.deepEqual(dirs.map((d) => d.text), ["Walk straight", "Turn right near Study desk", "Turn left", "Arrive at Door"]);
+  assert.deepEqual(dirs.map((d) => d.at), [0, 3, 5, 6]);
+  assert.deepEqual(dirs.map((d) => d.detail), ["then walk 3.0 m", "then walk 2.0 m", "then walk 1.0 m", ""]);
+  assert.equal(nextInstruction(pts, "Door", [desk, door]), "Turn right near Study desk in 3.0 m");
+  assert.deepEqual(routeDirections([[0, 0], [0, -0.2]], { goal: door }).map((d) => d.text), ["You have arrived: Door"]);
 });

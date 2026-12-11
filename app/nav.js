@@ -384,10 +384,54 @@ export function routeSteps(points, { minTurnDeg = 25 } = {}) {
   return steps;
 }
 
+/** The place nearest to a floor point, within `range` metres (landmarks for directions). */
+function landmarkNear(pois, point, range, skip) {
+  let best = null, bestD = range;
+  for (const poi of pois || []) {
+    if (!poi.anchor || poi === skip || (skip?.name && poi.name === skip.name)) continue;
+    const d = Math.hypot(poi.anchor[0] - point[0], poi.anchor[2] - point[1]);
+    if (d < bestD) { best = poi; bestD = d; }
+  }
+  return best;
+}
+
+const fmtM = (d) => `${d < 10 ? d.toFixed(1) : Math.round(d)} m`;
+
+/**
+ * Google-Maps-style directions for a route, from its start:
+ * [{ turn, text, at, then }] where `at` is the distance (m) to the manoeuvre and `then` the walk
+ * after it. Turns name the nearest place within `range` m ("Turn left near Study desk").
+ */
+export function routeDirections(points, { pois = [], goal = null, range = 1.2 } = {}) {
+  const total = pathLength(points);
+  const goalName = goal?.name || "";
+  if (points.length < 2 || total < 0.6) return [{ turn: "arrive", text: `You have arrived${goalName ? `: ${goalName}` : ""}`, at: 0, then: 0 }];
+  const steps = routeSteps(points);
+  const out = [{ turn: "start", text: "Walk straight", at: 0, then: steps[0].at }];
+  let along = 0, i = 1;
+  for (const step of steps) {
+    if (step.turn === "arrive") {
+      out.push({ turn: "arrive", text: `Arrive at ${goalName || "the destination"}`, at: step.at, then: 0 });
+      break;
+    }
+    // Find the route vertex where this turn happens, for its landmark.
+    while (i < points.length - 1 && along + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]) < step.at - 1e-6) {
+      along += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+      i++;
+    }
+    const mark = landmarkNear(pois, points[Math.min(i, points.length - 1)], range, goal);
+    const next = steps[steps.indexOf(step) + 1];
+    out.push({ turn: step.turn, text: `${step.text}${mark ? ` near ${mark.name}` : ""}`, at: step.at, then: next.at - step.at });
+  }
+  return out.map((s) => ({ ...s, detail: s.turn === "arrive" ? "" : `then walk ${fmtM(s.then)}` }));
+}
+
 /** The next instruction from the start of a route, e.g. "Turn left in 2.1 m" or "Arrive in 0.8 m". */
-export function nextInstruction(points, goalName = "") {
-  const [first] = routeSteps(points);
-  const dist = first.at < 10 ? first.at.toFixed(1) : Math.round(first.at);
-  if (first.turn === "arrive") return first.at < 0.6 ? `You have arrived${goalName ? `: ${goalName}` : ""}` : `Straight on ${dist} m${goalName ? ` to ${goalName}` : ""}`;
-  return first.at < 0.6 ? `${first.text} now` : `${first.text} in ${dist} m`;
+export function nextInstruction(points, goalName = "", pois = []) {
+  const dirs = routeDirections(points, { pois, goal: { name: goalName } });
+  const step = dirs.find((s) => s.turn !== "start") || dirs[0];
+  if (step.turn === "arrive" && step.at === 0) return goalName ? `You have arrived: ${goalName}` : "You have arrived";
+  const dist = fmtM(step.at).replace(" m", "");
+  if (step.turn === "arrive") return step.at < 0.6 ? `You have arrived${goalName ? `: ${goalName}` : ""}` : `Straight on ${dist} m${goalName ? ` to ${goalName}` : ""}`;
+  return step.at < 0.6 ? `${step.text} now` : `${step.text} in ${dist} m`;
 }

@@ -151,7 +151,7 @@ export async function startAR({ THREE, camera, state, guide, goal, toast, onStar
     if (!result) { route = null; ui$(".ar-next").textContent = "No route from here"; return; }
     route = { model: result, points: result.points.map((p) => modelToAr(T, p)) };
     const left = pathLength(result.points);
-    ui$(".ar-next").textContent = facingHint(route.points) || nextInstruction(result.points, goal.name);
+    ui$(".ar-next").textContent = facingHint(route.points) || nextInstruction(result.points, goal.name, guide.pois);
     ui$(".ar-dist").textContent = `${left < 10 ? left.toFixed(1) : Math.round(left)} m · ≈ ${Math.max(1, Math.round(left / (m.walkSpeed || 1.4)))} s`;
     if (left < ARRIVED && !arrived) {
       arrived = true;
