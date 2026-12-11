@@ -607,7 +607,8 @@ function startWalk() {
   camera.fov = 60;
   camera.updateProjectionMatrix();
   $("help-dialog").close();
-  if (TOUCH_ONLY) return enterDragMode();
+  // The place editor needs a free mouse for its panel and for clicking objects: drag to look there.
+  if (TOUCH_ONLY || EDIT) return enterDragMode();
   hideOverlay();
   ui.canvas.focus({ preventScroll: true });
   // requestPointerLock returns a promise in modern browsers and undefined in older ones.

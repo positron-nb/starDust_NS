@@ -46,18 +46,72 @@ export function createEditor({ THREE, camera, canvas, guide, getSplatMesh, getMa
   const $ = (sel) => panel.querySelector(sel);
   const form = $(".ed-form");
 
-  // ---------- Hit marker ----------
-  const marker = new THREE.Mesh(
-    new THREE.SphereGeometry(0.03, 16, 12),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true, opacity: 0.9 }),
-  );
-  marker.renderOrder = 950; marker.visible = false;
+  // ---------- Beacon: shows exactly where a place is (floor ring, beam, pulsing dot) ----------
+  const gold = getComputedStyle(document.documentElement).getPropertyValue("--hl").trim() || "#ffc24d";
+  const mat = (opacity) => new THREE.MeshBasicMaterial({ color: gold, transparent: true, opacity, depthTest: false, side: THREE.DoubleSide });
+  const marker = new THREE.Group();
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.035, 20, 14), mat(0.95));
+  const halo = new THREE.Mesh(new THREE.RingGeometry(0.06, 0.08, 40), mat(0.8));
+  const floorRing = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.18, 48), mat(0.7));
+  floorRing.rotation.x = -Math.PI / 2;
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 1, 8, 1, true), mat(0.6));
+  marker.add(dot, halo, floorRing, beam);
+  marker.traverse((o) => { o.renderOrder = 960; });
+  marker.visible = false;
+  let beaconUntil = 0;
+  function beacon(anchor, seconds = 3.5) {
+    const floor = getManifest()?.floorY ?? anchor[1] - 1;
+    marker.position.set(anchor[0], anchor[1], anchor[2]);
+    const h = Math.max(0.05, anchor[1] - floor);
+    floorRing.position.y = -h; beam.scale.y = h; beam.position.y = -h / 2;
+    marker.visible = true;
+    beaconUntil = performance.now() + seconds * 1000;
+  }
+
+  // ---------- Ghost labels: detected suggestions shown in the room, dashed, until accepted ----------
+  const ghostLayer = document.createElement("div");
+  ghostLayer.className = "ghost-layer";
+  document.body.append(ghostLayer);
+  let ghosts = [];          // { s, node }
+  const v3 = new THREE.Vector3();
+  function tick(now) {
+    if (marker.visible) {
+      // Same apparent size near and far: a close object must not be hidden behind its own marker.
+      const size = Math.min(1.4, Math.max(0.2, camera.position.distanceTo(marker.position) / 3.5));
+      const k = 1 + 0.35 * Math.sin(now / 160);
+      dot.scale.setScalar(size); halo.scale.setScalar(size * k);
+      floorRing.scale.setScalar(1 + 0.25 * Math.sin(now / 220));
+      halo.quaternion.copy(camera.quaternion);
+      if (now > beaconUntil) marker.visible = false;
+    }
+    const show = guide.visible !== false && document.body.dataset.mode !== "ready";
+    ghostLayer.hidden = !show;
+    if (show) {
+      const w = innerWidth, h = innerHeight;
+      for (const { s, node } of ghosts) {
+        v3.set(...s.anchor).project(camera);
+        const on = v3.z > -1 && v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
+        node.hidden = !on;
+        if (on) node.style.transform = `translate(-50%, -100%) translate(${((v3.x + 1) / 2) * w}px, ${((1 - v3.y) / 2) * h}px)`;
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  /** Turn the view to a place or suggestion, mark it with the beacon and make its label blink. */
+  function focus(target) {
+    guide.face(target);
+    beacon(target.anchor);
+    const node = target.key ? ghosts.find((g) => g.s === target)?.node : guide.labelFor(target);
+    if (node) { node.classList.remove("flash"); void node.offsetWidth; node.classList.add("flash"); }
+  }
 
   // ---------- State ----------
   function hint() {
     $(".ed-hint").textContent = armed
       ? (document.pointerLockElement ? "Aim the crosshair at the spot and click (or press P)." : "Click the spot in the room (Esc cancels).")
-      : "Add a place, then click its object in the room. While walking: aim and press P.";
+      : "Drag to look, WASD to walk. Add place → click the object, or point at it and press P. Click any row to see where it is.";
     panel.classList.toggle("armed", !!armed);
     document.body.classList.toggle("ed-armed", !!armed);
   }
@@ -71,7 +125,7 @@ export function createEditor({ THREE, camera, canvas, guide, getSplatMesh, getMa
       const n = document.createElement("span"); n.textContent = p.name;
       const c = document.createElement("small"); c.textContent = p.category || "";
       li.append(i, n, c);
-      li.addEventListener("click", () => select(p));
+      li.addEventListener("click", () => { select(p); focus(p); });
       return li;
     }));
   }
@@ -121,8 +175,7 @@ export function createEditor({ THREE, camera, canvas, guide, getSplatMesh, getMa
   function place(ndc) {
     const point = hitPoint(ndc);
     const anchor = [round3(point.x), round3(point.y), round3(point.z)];
-    marker.position.copy(point); marker.visible = true;
-    setTimeout(() => { marker.visible = false; }, 1200);
+    beacon(anchor, 2.5);
     if (armed === "move" && selected) {
       selected.anchor = anchor;
       toast(`Moved ${selected.name}`);
@@ -137,8 +190,14 @@ export function createEditor({ THREE, camera, canvas, guide, getSplatMesh, getMa
     apply(); fillForm();
     if (!document.pointerLockElement) form.name.focus();
   }
+  let mouse = null; // last pointer position over the room, so P can place under the mouse
+  canvas.addEventListener("pointermove", (e) => { mouse = new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); });
+  canvas.addEventListener("pointerleave", () => { mouse = null; });
+  let downAt = null;
+  canvas.addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; }, true);
   canvas.addEventListener("click", (e) => {
     if (!armed) return;
+    if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return; // that was a look-drag
     e.stopImmediatePropagation(); e.preventDefault();
     const locked = document.pointerLockElement === canvas;
     place(locked ? new THREE.Vector2(0, 0)
@@ -149,7 +208,7 @@ export function createEditor({ THREE, camera, canvas, guide, getSplatMesh, getMa
     if (e.code === "KeyP" && !e.repeat) {
       e.preventDefault();
       if (!armed) armed = selected && e.shiftKey ? "move" : "add";
-      place(new THREE.Vector2(0, 0));
+      place(document.pointerLockElement || !mouse ? new THREE.Vector2(0, 0) : mouse);
     } else if (e.code === "Escape" && armed) { armed = null; hint(); }
   }, true);
 
@@ -225,32 +284,63 @@ export function createEditor({ THREE, camera, canvas, guide, getSplatMesh, getMa
     const d = Math.hypot(p.anchor[0] - s.anchor[0], p.anchor[2] - s.anchor[2]);
     return d < 0.5 && (p.label === s.label || p.category === s.category || d < 0.25);
   });
+  let focusedSugg = null;
+  function dismiss(s) {
+    dismissed.add(s.key);
+    try { localStorage.setItem(suggKey(), JSON.stringify([...dismissed])); } catch { /* ignore */ }
+    renderSuggestions();
+  }
+  const btn = (cls, text, title, fn) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = `text-btn ${cls}`; b.textContent = text; b.title = title;
+    b.addEventListener("click", (e) => { e.stopPropagation(); fn(); });
+    return b;
+  };
+  function focusSuggestion(s) {
+    focusedSugg = s;
+    for (const li of $(".ed-sugg-list").children) li.classList.toggle("on", li.dataset.key === s.key);
+    focus(s);
+  }
   function renderSuggestions() {
     const open = suggestions.filter((s) => !dismissed.has(s.key) && !covered(s));
     $(".ed-sugg").hidden = !open.length;
     $(".ed-sugg-list").replaceChildren(...open.map((s) => {
       const li = document.createElement("li");
-      const i = document.createElement("i"); i.textContent = s.icon || "◆";
-      const n = document.createElement("span"); n.textContent = s.name;
-      const v = document.createElement("small"); v.textContent = `${s.views} views`;
-      const show = document.createElement("button"); show.type = "button"; show.className = "text-btn"; show.textContent = "↗"; show.title = "Glide there";
-      const ok = document.createElement("button"); ok.type = "button"; ok.className = "text-btn ok"; ok.textContent = "✓"; ok.title = "Accept as a place";
-      const no = document.createElement("button"); no.type = "button"; no.className = "text-btn"; no.textContent = "✕"; no.title = "Dismiss";
-      show.addEventListener("click", () => {
-        marker.position.set(...s.anchor); marker.visible = true;
-        setTimeout(() => { marker.visible = false; }, 2500);
-        guide.jumpTo({ id: `suggestion-${s.key}`, name: s.name, category: s.category, icon: s.icon, anchor: s.anchor, radius: s.radius });
-      });
-      ok.addEventListener("click", () => accept([s]));
-      no.addEventListener("click", () => {
-        dismissed.add(s.key);
-        try { localStorage.setItem(suggKey(), JSON.stringify([...dismissed])); } catch { /* ignore */ }
-        renderSuggestions();
-      });
-      li.append(i, n, v, show, ok, no);
+      li.dataset.key = s.key;
+      li.className = s === focusedSugg ? "on" : "";
+      li.title = "Show where it is";
+      // The photo the detector saw: tells at a glance what was found.
+      const pic = document.createElement(s.thumb ? "img" : "i");
+      if (s.thumb) { pic.src = new URL(s.thumb, location.href).href; pic.alt = ""; pic.loading = "lazy"; } else pic.textContent = s.icon || "◆";
+      const text = document.createElement("div");
+      const n = document.createElement("span"); n.textContent = `${s.icon || ""} ${s.name}`.trim();
+      const v = document.createElement("small"); v.textContent = `seen in ${s.views} frames`;
+      text.append(n, v);
+      li.append(pic, text,
+        btn("", "↗", "Glide there", () => { focusSuggestion(s); guide.jumpTo({ id: `suggestion-${s.key}`, name: s.name, category: s.category, icon: s.icon, anchor: s.anchor, radius: s.radius }); }),
+        btn("ok", "✓", "Accept as a place", () => accept([s])),
+        btn("", "✕", "Dismiss", () => dismiss(s)));
+      li.addEventListener("click", () => focusSuggestion(s));
       return li;
     }));
     $(".ed-sugg").dataset.open = String(open.length);
+    // Dashed ghost labels in the room for every open suggestion.
+    for (const { node } of ghosts) node.remove();
+    ghosts = open.map((s) => {
+      const node = document.createElement("button");
+      node.type = "button";
+      node.className = "ghost-label";
+      const i = document.createElement("i"); i.textContent = s.icon || "◆";
+      const t = document.createElement("span"); t.textContent = s.name;
+      const q = document.createElement("small"); q.textContent = "suggested";
+      node.append(i, t, q);
+      node.addEventListener("click", (e) => {
+        e.stopPropagation();
+        focusSuggestion(s);
+        $(`.ed-sugg-list li[data-key="${CSS.escape(s.key)}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      });
+      ghostLayer.append(node);
+      return { s, node };
+    });
     return open;
   }
   function accept(list) {
@@ -261,6 +351,7 @@ export function createEditor({ THREE, camera, canvas, guide, getSplatMesh, getMa
       selected = p;
     }
     apply(); fillForm(); renderSuggestions();
+    if (list.length === 1) focus(selected);
     toast(list.length === 1 ? `Added ${list[0].name}` : `Added ${list.length} detected places`);
   }
   $(".ed-all").addEventListener("click", () => accept(renderSuggestions()));

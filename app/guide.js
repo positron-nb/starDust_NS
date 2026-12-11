@@ -521,6 +521,8 @@ export function createGuide({ THREE, scene, camera, canvas, state, toast, applyL
   guide.setMapProjection = setMapProjection;
   guide.byId = (id) => guide.pois.find((p) => p.id === id) || null;
   guide.jumpTo = jumpTo;
+  guide.face = (poi) => facePoi(poi);
+  guide.labelFor = (poi) => labels.find((l) => l.poi === poi)?.node || null;
   /** Replace the places (used by the in-browser place editor); labels, search and map follow. */
   guide.setPois = (pois) => {
     const keep = (p) => p && pois.find((q) => q.id === p.id);

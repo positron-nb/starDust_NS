@@ -121,7 +121,8 @@ def detect(images: list[Path], labels: list[str], threshold: float, batch: int):
                 if area > 0.5 or x1 <= 0 or y1 <= 0 or x0 >= w or y0 >= h:
                     continue  # a box covering most of the frame is a wall or the room, not a place
                 out.append({"frame": path.name, "label": labels[int(lab)], "score": float(score),
-                            "u": float(np.clip((x0 + x1) / 2, 0, w - 1)), "v": float(np.clip((y0 + y1) / 2, 0, h - 1))})
+                            "u": float(np.clip((x0 + x1) / 2, 0, w - 1)), "v": float(np.clip((y0 + y1) / 2, 0, h - 1)),
+                            "box": [float(max(0, x0)), float(max(0, y0)), float(min(w, x1)), float(min(h, y1))]})
         print(f"  detected {i + len(chunk)}/{len(images)} frames, {len(out)} boxes", flush=True)
     return out
 
@@ -135,7 +136,7 @@ def cluster(hits: list[dict], merge: float, min_views: int):
                 c["points"].append(h["anchor"]); c["scores"].append(h["score"]); c["frames"].add(h["frame"])
                 break
         else:
-            clusters.append({"label": h["label"], "points": [h["anchor"]], "scores": [h["score"]], "frames": {h["frame"]}})
+            clusters.append({"label": h["label"], "points": [h["anchor"]], "scores": [h["score"]], "frames": {h["frame"]}, "best": h})
     # Second pass: the same object seen at different heights (top and bottom of a window, a
     # tall wardrobe) gives clusters stacked vertically. Join same-label clusters that are close on
     # the floor plan (x, z), largest first.
@@ -147,6 +148,8 @@ def cluster(hits: list[dict], merge: float, min_views: int):
             q = np.median(j["points"], axis=0)
             if j["label"] == c["label"] and np.hypot(p[0] - q[0], p[2] - q[2]) < merge * 1.2:
                 j["points"] += c["points"]; j["scores"] += c["scores"]; j["frames"] |= c["frames"]
+                if c["best"]["score"] > j["best"]["score"]:
+                    j["best"] = c["best"]
                 break
         else:
             joined.append(c)
@@ -158,7 +161,7 @@ def cluster(hits: list[dict], merge: float, min_views: int):
         pts = np.array(c["points"])
         good.append({"label": c["label"], "anchor": np.median(pts, axis=0), "views": views,
                      "spread": float(np.median(np.linalg.norm(pts - np.median(pts, axis=0), axis=1))),
-                     "score": float(np.mean(c["scores"]) * np.log1p(views))})
+                     "score": float(np.mean(c["scores"]) * np.log1p(views)), "best": c["best"]})
     # Different labels on the same spot (desk vs table, wardrobe panel vs door): keep the stronger.
     good.sort(key=lambda c: -c["score"])
     kept = []
@@ -166,6 +169,19 @@ def cluster(hits: list[dict], merge: float, min_views: int):
         if all(np.hypot(*(c["anchor"] - k["anchor"])[[0, 2]]) > merge * 0.6 for k in kept):
             kept.append(c)
     return kept
+
+
+def save_thumb(image: Path, box, out: Path, size: int = 200) -> None:
+    """A square crop around the detection (with some context), so a person sees what was found."""
+    from PIL import Image
+    im = Image.open(image).convert("RGB")
+    x0, y0, x1, y1 = box
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    half = max(x1 - x0, y1 - y0) * 0.65 + 12
+    crop = im.crop((int(cx - half), int(cy - half), int(cx + half), int(cy + half)))
+    crop.thumbnail((size, size))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    crop.save(out, quality=80, optimize=True)
 
 
 def main(argv=None) -> int:
@@ -180,6 +196,7 @@ def main(argv=None) -> int:
     ap.add_argument("--merge", type=float, default=0.6, help="detections closer than this are one object (m)")
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--redetect", action="store_true", help="ignore the cached detector output")
+    ap.add_argument("--thumbs", type=Path, help="folder for object photos (default public/images/suggest/<id>)")
     args = ap.parse_args(argv)
 
     t0 = time.time()
@@ -191,7 +208,7 @@ def main(argv=None) -> int:
 
     # Detector output is cached per run, so the 3D merge can be re-tuned without the GPU pass.
     cache = args.run_dir / "poi_detections.json"
-    key = {"labels": args.labels, "every": args.every, "threshold": args.threshold, "frames": len(images)}
+    key = {"v": 2, "labels": args.labels, "every": args.every, "threshold": args.threshold, "frames": len(images)}
     old = json.loads(cache.read_text()) if cache.is_file() else {}
     if old.get("key") == key and not args.redetect:
         raw = old["detections"]
@@ -207,6 +224,8 @@ def main(argv=None) -> int:
             hits.append({**d, "anchor": a})
     found = cluster(hits, args.merge, args.min_views)
 
+    venue = args.out.name.replace(".poi-suggestions.json", "")
+    thumbs = args.thumbs or args.out.parent.parent / "images" / "suggest" / venue
     per_label: dict[str, int] = {}
     suggestions = []
     for c in found:
@@ -219,6 +238,11 @@ def main(argv=None) -> int:
                             "keywords": keywords, "anchor": [round(float(x), 3) for x in c["anchor"]],
                             "radius": 0.45, "views": c["views"], "score": round(c["score"], 3),
                             "spread": round(c["spread"], 3)})
+        best = c["best"]
+        if best.get("box"):
+            thumb = thumbs / f"{len(suggestions)}.jpg"
+            save_thumb(args.run_dir / "images" / best["frame"], best["box"], thumb)
+            suggestions[-1]["thumb"] = f"images/suggest/{venue}/{thumb.name}"
     # Number repeated names left to right so they can be told apart (Door 1, Door 2, ...).
     for label, count in per_label.items():
         if count > 1:

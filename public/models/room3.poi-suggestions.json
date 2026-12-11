@@ -5,8 +5,8 @@
   "boxes": 680,
   "placed": 680,
   "seconds": {
-    "detect": 196.9,
-    "total": 208.7
+    "detect": 164.4,
+    "total": 176.0
   },
   "suggestions": [
     {
@@ -28,7 +28,8 @@
       "radius": 0.45,
       "views": 43,
       "score": 1.827,
-      "spread": 0.206
+      "spread": 0.206,
+      "thumb": "images/suggest/room3/1.jpg"
     },
     {
       "label": "desk",
@@ -48,7 +49,8 @@
       "radius": 0.45,
       "views": 31,
       "score": 1.789,
-      "spread": 0.261
+      "spread": 0.261,
+      "thumb": "images/suggest/room3/2.jpg"
     },
     {
       "label": "window",
@@ -68,7 +70,8 @@
       "radius": 0.45,
       "views": 57,
       "score": 1.729,
-      "spread": 0.214
+      "spread": 0.214,
+      "thumb": "images/suggest/room3/3.jpg"
     },
     {
       "label": "window",
@@ -88,7 +91,8 @@
       "radius": 0.45,
       "views": 58,
       "score": 1.67,
-      "spread": 0.253
+      "spread": 0.253,
+      "thumb": "images/suggest/room3/4.jpg"
     },
     {
       "label": "door",
@@ -109,7 +113,8 @@
       "radius": 0.45,
       "views": 36,
       "score": 1.6,
-      "spread": 0.158
+      "spread": 0.158,
+      "thumb": "images/suggest/room3/5.jpg"
     },
     {
       "label": "desk",
@@ -129,7 +134,8 @@
       "radius": 0.45,
       "views": 15,
       "score": 1.574,
-      "spread": 0.331
+      "spread": 0.331,
+      "thumb": "images/suggest/room3/6.jpg"
     },
     {
       "label": "shelf",
@@ -149,7 +155,8 @@
       "radius": 0.45,
       "views": 52,
       "score": 1.323,
-      "spread": 0.113
+      "spread": 0.113,
+      "thumb": "images/suggest/room3/7.jpg"
     },
     {
       "label": "shelf",
@@ -169,7 +176,8 @@
       "radius": 0.45,
       "views": 43,
       "score": 1.262,
-      "spread": 0.494
+      "spread": 0.494,
+      "thumb": "images/suggest/room3/8.jpg"
     },
     {
       "label": "door",
@@ -190,7 +198,8 @@
       "radius": 0.45,
       "views": 49,
       "score": 1.228,
-      "spread": 0.236
+      "spread": 0.236,
+      "thumb": "images/suggest/room3/9.jpg"
     },
     {
       "label": "door",
@@ -211,7 +220,8 @@
       "radius": 0.45,
       "views": 49,
       "score": 1.172,
-      "spread": 0.42
+      "spread": 0.42,
+      "thumb": "images/suggest/room3/10.jpg"
     },
     {
       "label": "door",
@@ -232,7 +242,8 @@
       "radius": 0.45,
       "views": 16,
       "score": 1.002,
-      "spread": 0.075
+      "spread": 0.075,
+      "thumb": "images/suggest/room3/11.jpg"
     }
   ]
 }

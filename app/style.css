@@ -747,8 +747,24 @@ body.editing .view-caption, body.editing .scene-browser { display: none; }
 .editor .ed-sugg { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
 .editor .ed-sugg .text-btn { font-size: 11.5px; color: var(--hl); }
 .editor .ed-sugg-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.editor .ed-sugg-list li { display: grid; grid-template-columns: 22px 1fr auto auto auto auto; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 10px; font-size: 13px; border: 1px dashed rgb(var(--hl-rgb) / 0.35); }
+.editor .ed-sugg-list li { display: grid; grid-template-columns: 46px 1fr auto auto auto; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 12px; font-size: 13px; border: 1px dashed rgb(var(--hl-rgb) / 0.35); cursor: pointer; }
+.editor .ed-sugg-list li:hover { background: rgb(var(--paper-rgb) / 0.05); }
+.editor .ed-sugg-list li.on { border-style: solid; border-color: var(--hl); background: rgb(var(--hl-rgb) / 0.12); }
+.editor .ed-sugg-list li img { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; display: block; }
+.editor .ed-sugg-list li > div { display: grid; gap: 2px; min-width: 0; }
+.editor .ed-sugg-list li > div span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .editor .ed-sugg-list li i { font-style: normal; text-align: center; color: var(--hl); }
 .editor .ed-sugg-list li small { color: var(--faint); font-size: 10.5px; }
 .editor .ed-sugg-list .text-btn { min-width: 24px; padding: 2px 4px; color: var(--muted); }
 .editor .ed-sugg-list .text-btn.ok { color: var(--hl); font-weight: 700; }
+
+/* Detected suggestions shown in the room while editing (dashed, until accepted) */
+.ghost-layer { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+.ghost-label { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1.5px dashed rgb(var(--hl-rgb) / 0.85); background: rgb(var(--ink-rgb) / 0.55); color: var(--paper); font: 600 11.5px var(--font); white-space: nowrap; pointer-events: auto; cursor: pointer; backdrop-filter: blur(6px); }
+.ghost-label i { font-style: normal; color: var(--hl); }
+.ghost-label small { font-size: 9.5px; color: var(--hl); letter-spacing: .06em; text-transform: uppercase; }
+.ghost-label::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 10px; background: rgb(var(--hl-rgb) / 0.85); }
+.poi-label.flash, .ghost-label.flash { animation: place-flash 0.55s ease-in-out 4; z-index: 2000 !important; }
+@keyframes place-flash { 50% { box-shadow: 0 0 0 6px rgb(var(--hl-rgb) / 0.45), 0 0 28px rgb(var(--hl-rgb) / 0.8); transform-origin: center; } }
+/* In the lobby the room's title and Step inside sit on the left: keep the editor out of their way. */
+body.landing .editor { left: auto; right: 28px; }
