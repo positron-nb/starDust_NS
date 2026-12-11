@@ -96,5 +96,10 @@
   "nav": "models/room3.nav.json",
   "pois": "models/room3.pois.json",
   "views": "models/room3.views.json",
-  "title": "Room 1 · Under construction"
+  "title": "Room 1 · Under construction",
+  "captureHeights": [
+    1.464,
+    1.563,
+    1.886
+  ]
 }

@@ -768,3 +768,11 @@ body.editing .view-caption, body.editing .scene-browser { display: none; }
 @keyframes place-flash { 50% { box-shadow: 0 0 0 6px rgb(var(--hl-rgb) / 0.45), 0 0 28px rgb(var(--hl-rgb) / 0.8); transform-origin: center; } }
 /* In the lobby the room's title and Step inside sit on the left: keep the editor out of their way. */
 body.landing .editor { left: auto; right: 28px; }
+
+/* Real photos of places (scripts/poi_photos.py, or the detector's crop) */
+.poi-card .poi-photo { display: block; width: calc(100% + 36px); margin: -18px -18px 14px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 22px 22px 0 0; }
+.poi-card .poi-photo[hidden] { display: none; }
+.search-results li img { width: 38px; height: 38px; flex: none; object-fit: cover; border-radius: 10px; }
+.search-results li[aria-selected="true"] img { outline: 2px solid var(--hl); outline-offset: 1px; }
+
+.poi-card .poi-close { position: absolute; z-index: 1; border-radius: 50%; background: rgb(var(--ink-rgb) / 0.6); }

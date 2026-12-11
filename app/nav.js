@@ -282,24 +282,73 @@ export function constrainToGrid(g, from, to, radius = 0.1) {
   return from;
 }
 
-/** Rank POIs against a text query (name, category, keywords). Empty query returns all. */
+// Hindi / Hinglish and everyday words visitors type, mapped to the English words places use.
+export const SYNONYMS = {
+  darwaza: ["door"], darwaja: ["door"], dwar: ["door"], gate: ["door", "entrance"], exit: ["exit", "door"],
+  khidki: ["window"], khirki: ["window"],
+  almari: ["wardrobe", "almirah"], almirah: ["wardrobe", "almirah"], almira: ["wardrobe", "almirah"], cupboard: ["wardrobe"],
+  kursi: ["chair", "seat"], mez: ["table", "desk"], mej: ["table", "desk"], table: ["table", "desk"],
+  bistar: ["bed"], palang: ["bed"], charpai: ["bed"],
+  pankha: ["fan"], batti: ["light"], light: ["light", "lamp"],
+  seedhi: ["stairs"], sidhi: ["stairs"], steps: ["stairs"], lift: ["lift", "elevator"],
+  toilet: ["washroom", "toilet"], bathroom: ["washroom"], restroom: ["washroom"], shauchalay: ["washroom"], loo: ["washroom"],
+  paani: ["water"], pani: ["water"], cooler: ["water", "cooler"],
+  kapde: ["clothes"], kapda: ["clothes"], kooda: ["dustbin"], kachra: ["dustbin"], balti: ["bucket"], dustbin: ["dustbin", "bin"],
+  board: ["board", "whiteboard", "blackboard"], screen: ["screen", "projector"],
+};
+// Filler words in questions like "where is the door" or "darwaza kahan hai".
+const STOPWORDS = new Set(["the", "a", "an", "to", "is", "are", "where", "find", "show", "me", "my", "take", "go", "nearest",
+  "kahan", "kaha", "hai", "ka", "ki", "ke", "ko", "mujhe", "jana", "dikhao", "batao", "wala", "wali"]);
+
+/** Levenshtein distance, stopping early once it exceeds `max`. */
+function editDistance(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      rowMin = Math.min(rowMin, cur[j]);
+    }
+    if (rowMin > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/**
+ * Rank POIs against a text query (name, category, keywords). Empty query returns all.
+ * Every meaningful word must match: exactly, as a prefix, inside a word, through a Hindi/Hinglish
+ * synonym (darwaza → door), or with a small typo (wardobe → wardrobe).
+ */
 export function searchPois(pois, query) {
   const q = query.trim().toLowerCase();
   if (!q) return pois.slice();
-  const terms = q.split(/\s+/);
+  const words = q.split(/[\s,?!.]+/).filter(Boolean);
+  const terms = words.filter((w) => !STOPWORDS.has(w));
+  if (!terms.length) return pois.slice();
   const scored = [];
   for (const poi of pois) {
     const name = poi.name.toLowerCase();
     const fields = [name, (poi.category || "").toLowerCase(), ...(poi.keywords || []).map((k) => k.toLowerCase())];
     let score = 0;
     for (const term of terms) {
+      const variants = [[term, 1], ...(SYNONYMS[term] || []).map((s) => [s, 0.9])];
       let best = 0;
-      fields.forEach((field, index) => {
-        const weight = index === 0 ? 3 : 1;
-        if (field === term) best = Math.max(best, 5 * weight);
-        else if (field.startsWith(term) || field.split(/[\s/-]+/).some((w) => w.startsWith(term))) best = Math.max(best, 3 * weight);
-        else if (field.includes(term)) best = Math.max(best, 1.5 * weight);
-      });
+      for (const [t, factor] of variants) {
+        fields.forEach((field, index) => {
+          const weight = (index === 0 ? 3 : 1) * factor;
+          const parts = field.split(/[\s/()-]+/).filter(Boolean);
+          if (field === t) best = Math.max(best, 5 * weight);
+          else if (field.startsWith(t) || parts.some((w) => w.startsWith(t))) best = Math.max(best, 3 * weight);
+          else if (field.includes(t)) best = Math.max(best, 1.5 * weight);
+          else if (t.length >= 4) {
+            const max = t.length >= 7 ? 2 : 1;
+            if (parts.some((w) => w.length >= 3 && editDistance(t, w, max) <= max)) best = Math.max(best, 1.2 * weight);
+          }
+        });
+      }
       if (best === 0) { score = 0; break; }  // every term must match something
       score += best;
     }

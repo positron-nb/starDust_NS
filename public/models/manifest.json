@@ -9,7 +9,7 @@
   ],
   "scale": 1.010737,
   "floorY": -1.252304,
-  "eyeHeight": 1.6,
+  "eyeHeight": 1.45,
   "walkSpeed": 1.4,
   "sprintMultiplier": 2,
   "start": {
@@ -104,5 +104,10 @@
   "nav": "models/room2.nav.json",
   "pois": "models/room2.pois.json",
   "views": "models/room2.views.json",
-  "title": "Room 2 · Hostel room"
+  "title": "Room 2 · Hostel room",
+  "captureHeights": [
+    0.9,
+    1.299,
+    1.562
+  ]
 }

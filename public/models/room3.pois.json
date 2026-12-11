@@ -8,9 +8,21 @@
       "category": "Entrance",
       "icon": "⇥",
       "description": "Dark wooden entrance door, still spotted with paint from the construction work.",
-      "keywords": ["door", "entrance", "exit", "way out", "darwaza", "gate"],
-      "anchor": [-3.035, -0.619, 0.404],
-      "radius": 0.45
+      "keywords": [
+        "door",
+        "entrance",
+        "exit",
+        "way out",
+        "darwaza",
+        "gate"
+      ],
+      "anchor": [
+        -3.035,
+        -0.619,
+        0.404
+      ],
+      "radius": 0.45,
+      "photo": "images/places/room3/door.jpg"
     },
     {
       "id": "window-left",
@@ -18,9 +30,22 @@
       "category": "Feature",
       "icon": "☀",
       "description": "High barred window on the far wall, opposite the door.",
-      "keywords": ["window", "khidki", "grille", "bars", "light", "air", "left"],
-      "anchor": [3.232, 0.045, -0.888],
-      "radius": 0.5
+      "keywords": [
+        "window",
+        "khidki",
+        "grille",
+        "bars",
+        "light",
+        "air",
+        "left"
+      ],
+      "anchor": [
+        3.232,
+        0.045,
+        -0.888
+      ],
+      "radius": 0.5,
+      "photo": "images/places/room3/window-left.jpg"
     },
     {
       "id": "window-right",
@@ -28,9 +53,22 @@
       "category": "Feature",
       "icon": "☀",
       "description": "Second barred window on the far wall, next to the work corner.",
-      "keywords": ["window", "khidki", "grille", "bars", "light", "air", "right"],
-      "anchor": [2.442, 0.09, 1.811],
-      "radius": 0.5
+      "keywords": [
+        "window",
+        "khidki",
+        "grille",
+        "bars",
+        "light",
+        "air",
+        "right"
+      ],
+      "anchor": [
+        2.442,
+        0.09,
+        1.811
+      ],
+      "radius": 0.5,
+      "photo": "images/places/room3/window-right.jpg"
     },
     {
       "id": "wardrobe-shelves",
@@ -38,9 +76,23 @@
       "category": "Storage",
       "icon": "▥",
       "description": "Built-in plywood wardrobe with its doors open, showing three empty shelves.",
-      "keywords": ["wardrobe", "almirah", "cupboard", "shelves", "shelf", "storage", "closet", "rack"],
-      "anchor": [-1.518, -0.056, -2.637],
-      "radius": 0.5
+      "keywords": [
+        "wardrobe",
+        "almirah",
+        "cupboard",
+        "shelves",
+        "shelf",
+        "storage",
+        "closet",
+        "rack"
+      ],
+      "anchor": [
+        -1.518,
+        -0.056,
+        -2.637
+      ],
+      "radius": 0.5,
+      "photo": "images/places/room3/wardrobe-shelves.jpg"
     },
     {
       "id": "wardrobe-closed",
@@ -48,9 +100,22 @@
       "category": "Storage",
       "icon": "▥",
       "description": "The part of the built-in wardrobe beside the door, with its doors shut and latched.",
-      "keywords": ["wardrobe", "almirah", "cupboard", "locker", "latch", "storage", "closet"],
-      "anchor": [-1.701, -0.915, -1.598],
-      "radius": 0.45
+      "keywords": [
+        "wardrobe",
+        "almirah",
+        "cupboard",
+        "locker",
+        "latch",
+        "storage",
+        "closet"
+      ],
+      "anchor": [
+        -1.701,
+        -0.915,
+        -1.598
+      ],
+      "radius": 0.45,
+      "photo": "images/places/room3/wardrobe-closed.jpg"
     },
     {
       "id": "work-table",
@@ -58,9 +123,21 @@
       "category": "Workspace",
       "icon": "▤",
       "description": "Paint-splashed site table with a sheet of paper, the only furniture in the room so far.",
-      "keywords": ["table", "desk", "workbench", "work", "paper", "mez"],
-      "anchor": [1.342, -0.727, -1.574],
-      "radius": 0.5
+      "keywords": [
+        "table",
+        "desk",
+        "workbench",
+        "work",
+        "paper",
+        "mez"
+      ],
+      "anchor": [
+        1.342,
+        -0.727,
+        -1.574
+      ],
+      "radius": 0.5,
+      "photo": "images/places/room3/work-table.jpg"
     },
     {
       "id": "buckets",
@@ -68,9 +145,23 @@
       "category": "Construction",
       "icon": "⚒",
       "description": "Green and pink buckets with brushes and tools left in the corner by the workers.",
-      "keywords": ["bucket", "balti", "paint", "tools", "brush", "broom", "construction", "corner"],
-      "anchor": [2.079, -1.397, 1.53],
-      "radius": 0.4
+      "keywords": [
+        "bucket",
+        "balti",
+        "paint",
+        "tools",
+        "brush",
+        "broom",
+        "construction",
+        "corner"
+      ],
+      "anchor": [
+        2.079,
+        -1.397,
+        1.53
+      ],
+      "radius": 0.4,
+      "photo": "images/places/room3/buckets.jpg"
     },
     {
       "id": "tube-light",
@@ -78,9 +169,21 @@
       "category": "Fixture",
       "icon": "✺",
       "description": "4-foot tube light high on the window wall. Its length set the model's metric scale.",
-      "keywords": ["light", "tube", "tubelight", "lamp", "lighting", "batten"],
-      "anchor": [2.755, 1.391, 0.251],
-      "radius": 0.5
+      "keywords": [
+        "light",
+        "tube",
+        "tubelight",
+        "lamp",
+        "lighting",
+        "batten"
+      ],
+      "anchor": [
+        2.755,
+        1.391,
+        0.251
+      ],
+      "radius": 0.5,
+      "photo": "images/places/room3/tube-light.jpg"
     },
     {
       "id": "fan-point",
@@ -88,9 +191,20 @@
       "category": "Fixture",
       "icon": "✻",
       "description": "Ceiling hook and wiring where the fan will be fitted, about 3.6 m above the floor.",
-      "keywords": ["fan", "pankha", "ceiling", "hook", "wiring"],
-      "anchor": [2.327, 1.95, -0.148],
-      "radius": 0.6
+      "keywords": [
+        "fan",
+        "pankha",
+        "ceiling",
+        "hook",
+        "wiring"
+      ],
+      "anchor": [
+        2.327,
+        1.95,
+        -0.148
+      ],
+      "radius": 0.6,
+      "photo": "images/places/room3/fan-point.jpg"
     }
   ]
 }

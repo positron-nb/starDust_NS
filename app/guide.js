@@ -20,7 +20,7 @@ export function createGuide({ THREE, scene, camera, canvas, state, toast, applyL
   const el = {
     layer: $("poi-layer"), search: $("search"), input: $("search-input"), results: $("search-results"),
     card: $("poi-card"), cardIcon: $("poi-icon"), cardName: $("poi-name"), cardCat: $("poi-category"),
-    cardDesc: $("poi-description"), cardRoute: $("poi-route"), btnGuide: $("poi-guide"), btnJump: $("poi-jump"),
+    cardDesc: $("poi-description"), cardPhoto: $("poi-photo"), cardRoute: $("poi-route"), btnGuide: $("poi-guide"), btnJump: $("poi-jump"),
     btnClose: $("poi-close"), banner: $("nav-banner"), bannerText: $("nav-text"), bannerMeta: $("nav-meta"),
     btnAuto: $("nav-auto"), btnStop: $("nav-stop"), aim: $("aim-label"),
     mapFloor: $("map-floor"), mapPath: $("map-path"), mapPois: $("map-pois"), mapGoal: $("map-goal"),
@@ -172,6 +172,10 @@ export function createGuide({ THREE, scene, camera, canvas, state, toast, applyL
     el.cardName.textContent = poi.name;
     el.cardCat.textContent = poi.category || "Point of interest";
     el.cardDesc.textContent = poi.description || "";
+    // A real photo from the capture, so a visitor recognises the place before walking there.
+    el.cardPhoto.hidden = !poi.photo;
+    if (poi.photo) { el.cardPhoto.src = new URL(poi.photo, location.href).href; el.cardPhoto.alt = `Photo of ${poi.name}`; }
+    else el.cardPhoto.removeAttribute("src");
     const route = routeTo(poi);
     el.cardRoute.textContent = route ? `${fmtDist(route.length)} · ${fmtTime(route.length)}${route.reached ? "" : " · nearest reachable spot"}` : "No floor map for this model";
     el.btnGuide.disabled = !route;
@@ -377,6 +381,11 @@ export function createGuide({ THREE, scene, camera, canvas, state, toast, applyL
       li.dataset.index = index;
       li.innerHTML = '<i aria-hidden="true"></i><span class="r-name"></span><span class="r-meta"></span>';
       li.querySelector("i").textContent = poi.icon || "•";
+      if (poi.photo) {
+        const img = document.createElement("img");
+        img.src = new URL(poi.photo, location.href).href; img.alt = ""; img.loading = "lazy";
+        li.querySelector("i").replaceWith(img);
+      }
       li.querySelector(".r-name").textContent = poi.name;
       const route = routeTo(poi);
       li.querySelector(".r-meta").textContent = `${poi.category || ""}${route ? ` · ${fmtDist(route.length)}` : ""}`;

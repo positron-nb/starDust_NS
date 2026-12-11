@@ -87,7 +87,17 @@ Open `http://localhost:5173/?space=lhc&edit`, click **Step inside**, then:
 - **Save** writes `public\models\lhc.pois.json` directly (dev server). Unsaved work survives a
   reload (the browser offers to restore it).
 
-Then check: search finds every place, **G** draws a route that goes around furniture, **T** walks it.
+Clicking any row (a place or a suggestion) turns the view to it and shows a beacon from the floor
+to the object; suggestions also show the detector's photo and a dashed label in the room.
+
+Give every place a real photo (search results and the place card show it; ~1 s):
+
+```powershell
+python scripts\poi_photos.py --run-dir data\runs\lhc --manifest public\models\lhc.manifest.json --pois public\models\lhc.pois.json
+```
+
+Then check: search finds every place (also in Hinglish: "darwaza", "khidki kahan hai", typos like
+"wardobe"), **G** draws a route that goes around furniture, **T** walks it.
 
 ## 5. Deploy
 
@@ -122,5 +132,14 @@ walkthrough, search and route as a last resort.
 - **Path accuracy:** floor grid from the splats themselves (obstacle = splats in the body-height
   band), A* with clearance and wall cost, replanned every 0.3 s; tests check every place-to-place
   route stays on walkable cells.
+- **Search:** every word must match a place's name, category or search words; Hindi/Hinglish words
+  (darwaza, khidki, almari, seedhi, paani...) map to English ones, filler words ("kahan hai",
+  "where is") are ignored, and one or two wrong letters still match.
+- **Why the view height is fixed:** splats only look right from heights the video was filmed at.
+  Calibration records the filmed heights (5th/50th/95th percentile) and the viewer keeps the eye
+  inside them; Room 2 was filmed at 1.30 m median, so its eye moved from 1.60 m to 1.45 m.
+- **Floaters:** cropping splats outside the room box was tried and rejected: in Room 1 it removed
+  14% of splats but opened black holes in the weakly captured ceiling, which those large outer
+  splats were covering.
 - **Scalability:** frames are capped (700 per run), COLMAP global mapper scales to thousands of
   images, each building section can be its own space in the library; large venues split by floor.

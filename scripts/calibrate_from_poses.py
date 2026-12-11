@@ -166,7 +166,7 @@ def main() -> int:
     ap.add_argument("--metres-per-unit", type=float,
                     help="known scale from a reference length measured in the model, instead of assuming the "
                          "median camera height is --camera-height")
-    ap.add_argument("--eye-height", type=float, default=1.6, help="viewer eye height in metres")
+    ap.add_argument("--eye-height", type=float, default=1.6, help="viewer eye height in metres (capped just above the median filmed height)")
     args = ap.parse_args()
 
     metadata = json.loads(args.transforms.read_text())
@@ -205,6 +205,11 @@ def main() -> int:
     if cam_h <= 0:
         raise SystemExit(f"cameras are not above the splat floor (median height {cam_h:.3f}); check inputs")
     metres_per_unit = args.metres_per_unit or args.camera_height / cam_h
+    # Heights the video was filmed from. The splats look right only near them, so the viewer's eye
+    # starts no higher than just above the median and crouching/rising stays inside this band.
+    heights = (pos[:, 2] - floor_z) * metres_per_unit
+    capture_heights = [r3(x) for x in np.percentile(heights, [5, 50, 95])]
+    eye_height = round(min(args.eye_height, capture_heights[1] + 0.15), 2)
 
     # Viewer world (rotation -90 deg about X): world x = x, world y = z, world z = -y.
     to_world = lambda p: np.array([p[0], -p[1]]) * metres_per_unit  # noqa: E731  (x, z) on the floor
@@ -232,7 +237,8 @@ def main() -> int:
         "name": m["name"].replace(" (uncalibrated draft)", ""),
         "scale": round(float(metres_per_unit), 6),
         "floorY": r3(floor_z * metres_per_unit),
-        "eyeHeight": args.eye_height,
+        "eyeHeight": eye_height,
+        "captureHeights": capture_heights,
         "walkSpeed": 1.4,
         "start": {"position": [r3(start[0]), r3(start[1])], "yawDeg": r3(yaw)},
         "bounds": {"min": [r3(box_x[0]), r3(box_z[0])], "max": [r3(box_x[1]), r3(box_z[1])]},
@@ -251,6 +257,8 @@ def main() -> int:
         "implied_footprint_m": [r3(box_x[1] - box_x[0]), r3(box_z[1] - box_z[0])],
         "camera_path_extent_m": [r3(np.ptp(path[:, 0])), r3(np.ptp(path[:, 1]))],
         "camera_height_spread_m": r3(np.std(pos[:, 2]) * metres_per_unit),
+        "capture_heights_m_p5_p50_p95": capture_heights,
+        "eye_height_m": eye_height,
         "walk_polygon_vertices": len(hull),
     }
     print(json.dumps(report, indent=2))

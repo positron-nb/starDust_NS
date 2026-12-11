@@ -166,6 +166,24 @@ test("POI search ranks name matches first and requires every term", () => {
   assert.deepEqual(searchPois(POIS, "zzz"), []);
 });
 
+test("POI search understands Hindi/Hinglish words, typos and questions", () => {
+  const places = [...POIS,
+    { id: "door", name: "Door", category: "Entrance", keywords: ["exit"] },
+    { id: "wardrobe", name: "Wardrobe", category: "Storage", keywords: ["cupboard"] },
+  ];
+  assert.equal(searchPois(places, "darwaza")[0].id, "door");
+  assert.equal(searchPois(places, "khidki")[0].id, "window");
+  assert.equal(searchPois(places, "almari")[0].id, "wardrobe");
+  assert.equal(searchPois(places, "bistar")[0].id, "bed");
+  assert.equal(searchPois(places, "wardobe")[0].id, "wardrobe");   // one letter missing
+  assert.equal(searchPois(places, "windw")[0].id, "window");
+  assert.equal(searchPois(places, "where is the door")[0].id, "door");
+  assert.equal(searchPois(places, "darwaza kahan hai")[0].id, "door");
+  assert.deepEqual(searchPois(places, "bedd"), [places[1]]);
+  assert.deepEqual(searchPois(places, "kahan"), places);             // only filler words: list everything
+  assert.deepEqual(searchPois(places, "qwerty"), []);
+});
+
 // The default manifest plus every space in the library that has navigation data.
 function publishedRooms() {
   const paths = new Set(["models/manifest.json"]);

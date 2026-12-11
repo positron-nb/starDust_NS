@@ -178,6 +178,7 @@ export function createEditor({ THREE, camera, canvas, guide, getSplatMesh, getMa
     beacon(anchor, 2.5);
     if (armed === "move" && selected) {
       selected.anchor = anchor;
+      delete selected.photo; // the old photo shows the old spot: run poi_photos.py again
       toast(`Moved ${selected.name}`);
     } else {
       const name = `Place ${pois.length + 1}`;
@@ -245,8 +246,8 @@ export function createEditor({ THREE, camera, canvas, guide, getSplatMesh, getMa
   panel.addEventListener("keyup", (e) => e.stopPropagation());
 
   function fileData() {
-    return { version: 1, pois: pois.map(({ id, name, category, icon, description, keywords, anchor, radius, label }) =>
-      ({ id, name, category, icon, description, keywords, anchor, radius, ...(label ? { label } : {}) })) };
+    return { version: 1, pois: pois.map(({ id, name, category, icon, description, keywords, anchor, radius, label, photo }) =>
+      ({ id, name, category, icon, description, keywords, anchor, radius, ...(label ? { label } : {}), ...(photo ? { photo } : {}) })) };
   }
   function poisPath() {
     const m = getManifest();
@@ -346,7 +347,7 @@ export function createEditor({ THREE, camera, canvas, guide, getSplatMesh, getMa
   function accept(list) {
     for (const s of list) {
       const p = { id: uniqueId(s.name), name: s.name, category: s.category, icon: s.icon, description: "",
-        keywords: [...(s.keywords || [])], anchor: [...s.anchor], radius: s.radius ?? 0.45, label: s.label };
+        keywords: [...(s.keywords || [])], anchor: [...s.anchor], radius: s.radius ?? 0.45, label: s.label, ...(s.thumb ? { photo: s.thumb } : {}) };
       pois.push(p);
       selected = p;
     }

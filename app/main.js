@@ -19,6 +19,17 @@ let maxDpr = THREE.MathUtils.clamp(Number(params.get("dpr")) || 1.5, 0.5, 2);
 const LOOK_SENSITIVITY = 0.0022; // radians per pixel
 const PITCH_LIMIT = THREE.MathUtils.degToRad(85);
 const EYE_OFFSET_RANGE = [-0.8, 0.6];
+// Splats only look right from heights the video was filmed at: above or below them they smear.
+// When the manifest knows the filmed heights (calibrate_from_poses.py), crouching and rising stay
+// within them, with a small margin.
+function eyeRange() {
+  const m = state.manifest;
+  const h = m?.captureHeights;
+  if (!h) return EYE_OFFSET_RANGE;
+  const lo = Math.max(EYE_OFFSET_RANGE[0], Math.min(0, h[0] - 0.1 - m.eyeHeight));
+  const hi = Math.min(EYE_OFFSET_RANGE[1], Math.max(0, h[2] + 0.15 - m.eyeHeight));
+  return [lo, hi];
+}
 const STALL_TIMEOUT_MS = 30000; // abort a download that receives no bytes for this long
 const STATS_MAX_SAMPLES = 200000; // splat centres sampled for floor/bounds estimates
 const TOUCH_ONLY = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches;
@@ -602,7 +613,7 @@ function startWalk() {
   const [x, z] = guide.snap(nearestInside([camera.position.x, camera.position.z], state.area));
   camera.position.x = x;
   camera.position.z = z;
-  state.eyeOffset = THREE.MathUtils.clamp(camera.position.y - state.manifest.floorY - state.manifest.eyeHeight, ...EYE_OFFSET_RANGE);
+  state.eyeOffset = THREE.MathUtils.clamp(camera.position.y - state.manifest.floorY - state.manifest.eyeHeight, ...eyeRange());
   camera.position.y = eyeY();
   camera.fov = 60;
   camera.updateProjectionMatrix();
@@ -765,7 +776,7 @@ function step(dt) {
   if (state.fly) {
     camera.position.y += vertical * m.walkSpeed * sprint * dt;
   } else {
-    state.eyeOffset = THREE.MathUtils.clamp(state.eyeOffset + vertical * 0.8 * dt, ...EYE_OFFSET_RANGE);
+    state.eyeOffset = THREE.MathUtils.clamp(state.eyeOffset + vertical * 0.8 * dt, ...eyeRange());
     camera.position.y = eyeY();
     // With a floor grid (scripts/build_navgrid.py) movement collides with walls and furniture.
     // Without one, the calibrated outline (or rectangle) only keeps the visitor inside the room.
