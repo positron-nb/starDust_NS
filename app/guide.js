@@ -2,7 +2,7 @@
 // Uses the floor grid from scripts/build_navgrid.py (app/nav.js) and a POI file listed in the
 // scene manifest. Everything here is optional: a model without nav/pois simply has no guide.
 import {
-  constrainToGrid, decodeNavGrid, nearestWalkable, pathLength, planRoute, pointAlong, searchPois, walkableAt,
+  constrainToGrid, decodeNavGrid, nearestWalkable, nextInstruction, pathLength, planRoute, pointAlong, searchPois, walkableAt,
 } from "./nav.js";
 
 const BODY_RADIUS = 0.06;        // world units; clearance a walking visitor needs
@@ -210,7 +210,7 @@ export function createGuide({ THREE, scene, camera, canvas, state, toast, applyL
     beam.scale.y = BEACON_HEIGHT;
     setBeaconVisible(guide.visible);
     el.bannerText.textContent = guide.target.name;
-    el.bannerMeta.textContent = `${fmtDist(length)} · ${fmtTime(length)}`;
+    el.bannerMeta.textContent = `${fmtDist(length)} · ${fmtTime(length)} · ${nextInstruction(points)}`;
     drawMap();
   }
 

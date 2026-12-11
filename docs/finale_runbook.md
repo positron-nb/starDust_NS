@@ -99,6 +99,22 @@ python scripts\poi_photos.py --run-dir data\runs\lhc --manifest public\models\lh
 Then check: search finds every place (also in Hinglish: "darwaza", "khidki kahan hai", typos like
 "wardobe"), **G** draws a route that goes around furniture, **T** walks it.
 
+## 4b. AR directions (bonus)
+
+Needs an **Android phone with Chrome and ARCore** (Google Play Services for AR); iPhone Safari
+has no WebXR AR. It runs on the deployed site (HTTPS), not on `localhost` from a laptop.
+
+1. On the phone open the space, tap **Step inside** and move the 3D view to where you are really
+   standing, looking the way the phone points (the space's start = where the capture video began).
+2. Tap a place → **📱 Show the way in AR**, allow the camera, hold the phone upright.
+3. Gold arrows run along the floor to the place, a beacon marks it, and every place label floats on
+   its real object. If the labels sit a little beside their objects, tap ⟲ / ⟳ (3° each).
+4. The top card gives the next turn ("Turn left in 2.0 m", "Turn around") and the distance left;
+   the phone buzzes on arrival.
+
+Check the alignment on a laptop without a phone: `?space=lhc&arsim` draws the AR scene through a
+deliberately turned and shifted AR space over the 3D view; the labels must sit on the objects.
+
 ## 5. Deploy
 
 ```powershell
@@ -141,5 +157,10 @@ walkthrough, search and route as a last resort.
 - **Floaters:** cropping splats outside the room box was tried and rejected: in Room 1 it removed
   14% of splats but opened black holes in the weakly captured ceiling, which those large outer
   splats were covering.
+- **AR navigation:** WebXR `immersive-ar` with a `local-floor` space. One matched pose (the 3D
+  view's spot and heading = the phone's when AR starts) gives the turn and shift between AR space
+  and the model; heights come from the calibrated floor. The route is replanned on the same floor
+  grid twice a second from where the phone is. Checked with a simulated phone whose space was
+  turned 63° and shifted 0.8 m: the labels still landed on the objects.
 - **Scalability:** frames are capped (700 per run), COLMAP global mapper scales to thousands of
   images, each building section can be its own space in the library; large venues split by floor.

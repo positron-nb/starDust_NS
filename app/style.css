@@ -776,3 +776,20 @@ body.landing .editor { left: auto; right: 28px; }
 .search-results li[aria-selected="true"] img { outline: 2px solid var(--hl); outline-offset: 1px; }
 
 .poi-card .poi-close { position: absolute; z-index: 1; border-radius: 50%; background: rgb(var(--ink-rgb) / 0.6); }
+
+/* AR directions (app/ar.js) */
+.poi-card .ar-btn { width: 100%; margin-top: 8px; min-height: 42px; justify-content: center; font-size: 13px; background: rgb(var(--hl-rgb) / 0.14); border: 1px solid rgb(var(--hl-rgb) / 0.55); color: var(--paper); }
+.ar-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 40; pointer-events: none; }
+.ar-ui { position: fixed; inset: 0; z-index: 41; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom)); font-family: var(--font); color: var(--paper); }
+.ar-ui .ar-card { align-self: center; display: grid; gap: 4px; min-width: min(360px, 92vw); padding: 14px 18px; border-radius: 20px; text-align: center; background: rgb(var(--ink-rgb) / 0.72); backdrop-filter: blur(10px); }
+.ar-ui .eyebrow { font-size: 9.5px; color: var(--hl); letter-spacing: .14em; }
+.ar-ui .ar-goal { font-size: 15px; font-weight: 600; }
+.ar-ui .ar-next { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--hl); }
+.ar-ui .ar-dist { font-size: 11px; color: var(--muted); }
+.ar-ui .ar-hint { align-self: center; margin: auto 0 12px; padding: 8px 12px; border-radius: 12px; font-size: 12px; background: rgb(var(--ink-rgb) / 0.6); transition: opacity .6s; }
+.ar-ui.aligned .ar-hint { animation: ar-hint-out 1s 6s forwards; }
+@keyframes ar-hint-out { to { opacity: 0; } }
+.ar-ui .ar-bar { display: flex; gap: 10px; justify-content: center; pointer-events: auto; }
+.ar-ui .ar-bar .btn { width: auto; flex: none; min-width: 56px; min-height: 48px; justify-content: center; font-size: 18px; }
+.ar-ui .ar-bar .ar-exit { font-size: 14px; min-width: 140px; }
+body.ar-on .poi-card, body.ar-on .nav-banner, body.ar-on .poi-layer { visibility: hidden; }

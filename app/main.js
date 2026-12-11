@@ -58,6 +58,7 @@ const state = {
   eyeOffset: 0,
   velocity: new THREE.Vector3(),
   fly: false,
+  arActive: false, // AR directions on a phone (app/ar.js): the 3D view pauses
   area: null, // { polygon } | { bounds } | null: soft navigation boundary, not collision
   draftPolygon: null, // corners being recorded in ?calibrate; the boundary is off while drafting
   loaded: false,
@@ -792,7 +793,7 @@ function step(dt) {
 let lastTime = performance.now();
 let fpsFrames = 0, fpsTime = 0, hudTime = 0;
 renderer.setAnimationLoop((now) => {
-  if (exhibition.open) { lastTime = now; return; } // the gallery covers the canvas: keep the GPU idle
+  if (exhibition.open || state.arActive) { lastTime = now; return; } // the gallery or AR covers the canvas: keep the GPU idle
   const rawDt = Math.max((now - lastTime) / 1000, 0);
   const dt = Math.min(rawDt, 0.05);
   lastTime = now;
@@ -1202,5 +1203,26 @@ guide = createGuide({
   THREE, scene, camera, canvas: ui.canvas, state, toast, applyLook, eyeY,
   isRoaming: () => state.mode === "walk" || state.mode === "drag",
 });
+
+// AR directions: offered on phones that support WebXR AR (Android Chrome), or with ?arsim to check
+// the alignment on a desktop. The module is fetched up front so the tap can start AR at once.
+const AR_SIM = params.has("arsim");
+(async () => {
+  if (!AR_SIM && !navigator.xr) return;
+  const ar = await import("./ar.js");
+  if (!AR_SIM && !(await ar.arSupported())) return;
+  const btn = $("poi-ar");
+  btn.hidden = false;
+  btn.addEventListener("click", () => {
+    const goal = guide.selected;
+    if (!goal || !guide.grid) return toast("Pick a place in a room with a floor map first");
+    ar.startAR({
+      THREE, camera, state, guide, goal, toast, simulate: AR_SIM,
+      // The 3D view is hidden behind the camera feed in AR: stop drawing it (simulation keeps it).
+      onStart: () => { if (!AR_SIM) state.arActive = true; },
+      onEnd: () => { state.arActive = false; },
+    });
+  });
+})();
 
 boot();

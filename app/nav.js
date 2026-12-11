@@ -357,3 +357,37 @@ export function searchPois(pois, query) {
   scored.sort((a, b) => b.score - a.score || a.poi.name.localeCompare(b.poi.name));
   return scored.map((s) => s.poi);
 }
+
+/**
+ * Turn-by-turn directions for a route: [{ at, turn, text }], where `at` is the distance (m) from
+ * the start of the route to the turn. Bends under 25° count as straight; `turn` is
+ * "slight-left" | "left" | "sharp-left" (and right) | "arrive".
+ */
+export function routeSteps(points, { minTurnDeg = 25 } = {}) {
+  const steps = [];
+  let along = 0;
+  for (let i = 1; i < points.length - 1; i++) {
+    const a = points[i - 1], b = points[i], c = points[i + 1];
+    along += Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const h1 = [b[0] - a[0], b[1] - a[1]], h2 = [c[0] - b[0], c[1] - b[1]];
+    if (Math.hypot(...h1) < 1e-6 || Math.hypot(...h2) < 1e-6) continue;
+    // Floor is x (right) / z (towards the viewer): positive = clockwise from above = a right turn.
+    const deg = (Math.atan2(h1[0] * h2[1] - h1[1] * h2[0], h1[0] * h2[0] + h1[1] * h2[1]) * 180) / Math.PI;
+    const size = Math.abs(deg);
+    if (size < minTurnDeg) continue;
+    const side = deg > 0 ? "right" : "left";
+    const turn = size < 60 ? `slight-${side}` : size > 135 ? `sharp-${side}` : side;
+    const text = size < 60 ? `Bear ${side}` : size > 135 ? `Turn sharply ${side}` : `Turn ${side}`;
+    steps.push({ at: along, turn, text });
+  }
+  steps.push({ at: pathLength(points), turn: "arrive", text: "Arrive" });
+  return steps;
+}
+
+/** The next instruction from the start of a route, e.g. "Turn left in 2.1 m" or "Arrive in 0.8 m". */
+export function nextInstruction(points, goalName = "") {
+  const [first] = routeSteps(points);
+  const dist = first.at < 10 ? first.at.toFixed(1) : Math.round(first.at);
+  if (first.turn === "arrive") return first.at < 0.6 ? `You have arrived${goalName ? `: ${goalName}` : ""}` : `Straight on ${dist} m${goalName ? ` to ${goalName}` : ""}`;
+  return first.at < 0.6 ? `${first.text} now` : `${first.text} in ${dist} m`;
+}
