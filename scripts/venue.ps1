@@ -11,6 +11,9 @@
     train     Splatfacto in WSL2 on the GPU, then PLY export (scripts\wsl\train_venue.sh)
     web       SPZ compression, splat summary, calibration (RANSAC floor levelling, metric scale,
               walk outline, start pose) and the walkable-floor grid
+    detect    automatic place suggestions: an open-vocabulary detector (OWLv2) finds doors,
+              boards, extinguishers... in the frames, each is placed in 3D by casting its ray
+              into the splats and merged across views (scripts\detect_pois.py, WSL GPU)
     register  manifest links, empty places file, cover image and gallery entry (spaces.json)
   Places are then tagged in the browser: npm run dev, open /?space=<Id>&edit.
 
@@ -41,8 +44,9 @@ param(
   [double]$EyeHeight = 1.55,
   [double]$Margin = 0.6,
   [string]$Distro = 'Ubuntu-22.04',
-  [ValidateSet('frames', 'colmap', 'train', 'web', 'register')][string]$SkipTo = 'frames',
+  [ValidateSet('frames', 'colmap', 'train', 'web', 'detect', 'register')][string]$SkipTo = 'frames',
   [switch]$First,
+  [switch]$NoDetect,
   [switch]$Force
 )
 
@@ -50,7 +54,7 @@ $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 if ($Id -notmatch '^[a-z0-9][a-z0-9-]{0,40}$') { throw "Id must be lowercase letters, digits and '-' (e.g. lhc-101)." }
-$stages = @('frames', 'colmap', 'train', 'web', 'register')
+$stages = @('frames', 'colmap', 'train', 'web', 'detect', 'register')
 $startIdx = [array]::IndexOf($stages, $SkipTo)
 $Run = Join-Path 'data\runs' $Id
 $Images = Join-Path $Run 'images'
@@ -160,6 +164,15 @@ Invoke-Stage 'web' {
   }
   Invoke-Native 'floor grid' { python scripts\build_navgrid.py $Ply --manifest $manifest --out "public\models\$Id.nav.json" --preview "$Run\nav.png" }
   $metrics['spz_bytes'] = (Get-Item $spz).Length
+}
+
+Invoke-Stage 'detect' {
+  if ($NoDetect) { Write-Host '   skipped (-NoDetect)'; return }
+  $repo = To-Wsl $Root
+  $log = To-Wsl (Join-Path $Run 'detect.log')
+  Invoke-Native 'place detection' { wsl -d $Distro -- bash -c "cd '$repo' && source ~/namma-training-venv/bin/activate && python scripts/detect_pois.py --run-dir 'data/runs/$Id' --manifest 'public/models/$Id.manifest.json' --out 'public/models/$Id.poi-suggestions.json' 2>&1 | grep -v -i warning | tee '$log' | grep -v 'detected [0-9]'; exit `${PIPESTATUS[0]}" }
+  $sg = Get-Content "public\models\$Id.poi-suggestions.json" -Raw | ConvertFrom-Json
+  $metrics['suggested_places'] = @($sg.suggestions).Count
 }
 
 Invoke-Stage 'register' {

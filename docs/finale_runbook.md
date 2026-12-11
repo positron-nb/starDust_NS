@@ -8,8 +8,8 @@ deploy, all on site. This is the tested path, with the time each step took on ou
 |---|---|---|
 | 1. Capture | phone, SOP below | ≈ length of the walk |
 | 2. Copy to the laptop | USB cable, into `capture\` | 2–5 min |
-| 3. Frames, poses, training, web | `scripts\venue.ps1` (one command) | **55 min 35 s** |
-| 4. Tag places | browser, `?space=<id>&edit` | 10–15 min |
+| 3. Frames, poses, training, web, place detection | `scripts\venue.ps1` (one command) | **60 min 9 s** (detection 4 min 36 s) |
+| 4. Check places | browser, `?space=<id>&edit`: accept detected ones, add the rest | 5–10 min |
 | 5. Deploy | `git push` (Vercel) | 2 min |
 
 ## 0. Before leaving for the venue
@@ -58,6 +58,7 @@ Most of the COLMAP time is exhaustive matching, which grows with the square of t
 | colmap | camera poses on the GPU, global mapper | registered ≥ 90 %; below 70 % a part of the venue is missing |
 | train | Splatfacto in WSL, `-Iters` steps (default 20,000) | log in `data\runs\lhc\train.log` |
 | web | SPZ, floor levelling, scale, walk outline, floor grid | room size printed by calibration must be believable |
+| detect | OWLv2 finds doors, windows, boards, desks, extinguishers… in every 3rd frame; each box centre is cast into the splats from its camera, and only objects seen from ≥ 3 frames at the same spot are kept | list of suggestions with view counts; `-NoDetect` skips it |
 | register | gallery entry, cover, empty places file | — |
 
 - **Resume** after a failure: same command with `-SkipTo colmap|train|web|register` (no `-Video`).
@@ -72,6 +73,11 @@ npm run dev
 ```
 
 Open `http://localhost:5173/?space=lhc&edit`, click **Step inside**, then:
+
+- **Detected · suggested** lists what the detector found: **↗** glides there to check it, **✓** makes
+  it a place, **✕** dismisses it, **Accept all** takes the rest. On Room 1 it found the door and
+  both windows within 5–12 cm of the hand-placed labels, plus the wardrobe, work table and
+  buckets; wardrobe panels also come up as "door" and are dismissed with ✕.
 
 - **Add place**, then click the object in the room; or, while walking, aim the crosshair and press **P**.
   The click is cast into the splats, so the label sits on the real surface.
@@ -109,6 +115,10 @@ walkthrough, search and route as a last resort.
 
 - **Capture efficiency:** one video per room, fixed route, AE/AF lock; overlap at doorways joins rooms.
 - **Turnaround:** the stage times above, end to end on one laptop, no cloud.
+- **POI detection:** open-vocabulary detector (OWLv2, Apache-2.0) on the capture frames → ray from
+  the recovered camera into the splats gives the 3D point → merge across views (≥ 3 frames) →
+  suggestions a person confirms in one click. Fully automatic would put wardrobe panels in as
+  doors, so a human confirms; search words come with each object type.
 - **Path accuracy:** floor grid from the splats themselves (obstacle = splats in the body-height
   band), A* with clearance and wall cost, replanned every 0.3 s; tests check every place-to-place
   route stays on walkable cells.

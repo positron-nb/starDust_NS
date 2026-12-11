@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "detector": "OWLv2 base patch16 ensemble (Apache-2.0)",
+  "frames": 192,
+  "boxes": 680,
+  "placed": 680,
+  "seconds": {
+    "detect": 196.9,
+    "total": 208.7
+  },
+  "suggestions": [
+    {
+      "label": "dustbin",
+      "name": "Dustbin",
+      "category": "Feature",
+      "icon": "◆",
+      "keywords": [
+        "bin",
+        "trash",
+        "garbage",
+        "waste"
+      ],
+      "anchor": [
+        2.038,
+        -1.298,
+        1.608
+      ],
+      "radius": 0.45,
+      "views": 43,
+      "score": 1.827,
+      "spread": 0.206
+    },
+    {
+      "label": "desk",
+      "name": "Desk 1",
+      "category": "Desk",
+      "icon": "▭",
+      "keywords": [
+        "table",
+        "study",
+        "work"
+      ],
+      "anchor": [
+        0.959,
+        -0.85,
+        -1.263
+      ],
+      "radius": 0.45,
+      "views": 31,
+      "score": 1.789,
+      "spread": 0.261
+    },
+    {
+      "label": "window",
+      "name": "Window 1",
+      "category": "Window",
+      "icon": "☀",
+      "keywords": [
+        "light",
+        "view",
+        "outside"
+      ],
+      "anchor": [
+        2.434,
+        -0.101,
+        1.767
+      ],
+      "radius": 0.45,
+      "views": 57,
+      "score": 1.729,
+      "spread": 0.214
+    },
+    {
+      "label": "window",
+      "name": "Window 2",
+      "category": "Window",
+      "icon": "☀",
+      "keywords": [
+        "light",
+        "view",
+        "outside"
+      ],
+      "anchor": [
+        3.219,
+        -0.086,
+        -0.895
+      ],
+      "radius": 0.45,
+      "views": 58,
+      "score": 1.67,
+      "spread": 0.253
+    },
+    {
+      "label": "door",
+      "name": "Door 1",
+      "category": "Entrance",
+      "icon": "⇥",
+      "keywords": [
+        "entrance",
+        "exit",
+        "way out",
+        "entry"
+      ],
+      "anchor": [
+        -2.931,
+        -0.449,
+        0.401
+      ],
+      "radius": 0.45,
+      "views": 36,
+      "score": 1.6,
+      "spread": 0.158
+    },
+    {
+      "label": "desk",
+      "name": "Desk 2",
+      "category": "Desk",
+      "icon": "▭",
+      "keywords": [
+        "table",
+        "study",
+        "work"
+      ],
+      "anchor": [
+        1.627,
+        -1.405,
+        -1.889
+      ],
+      "radius": 0.45,
+      "views": 15,
+      "score": 1.574,
+      "spread": 0.331
+    },
+    {
+      "label": "shelf",
+      "name": "Shelves 1",
+      "category": "Storage",
+      "icon": "▥",
+      "keywords": [
+        "rack",
+        "bookshelf",
+        "storage"
+      ],
+      "anchor": [
+        -2.072,
+        -0.69,
+        -0.806
+      ],
+      "radius": 0.45,
+      "views": 52,
+      "score": 1.323,
+      "spread": 0.113
+    },
+    {
+      "label": "shelf",
+      "name": "Shelves 2",
+      "category": "Storage",
+      "icon": "▥",
+      "keywords": [
+        "rack",
+        "bookshelf",
+        "storage"
+      ],
+      "anchor": [
+        -1.497,
+        -0.627,
+        -2.619
+      ],
+      "radius": 0.45,
+      "views": 43,
+      "score": 1.262,
+      "spread": 0.494
+    },
+    {
+      "label": "door",
+      "name": "Door 2",
+      "category": "Entrance",
+      "icon": "⇥",
+      "keywords": [
+        "entrance",
+        "exit",
+        "way out",
+        "entry"
+      ],
+      "anchor": [
+        -2.089,
+        -0.413,
+        -0.3
+      ],
+      "radius": 0.45,
+      "views": 49,
+      "score": 1.228,
+      "spread": 0.236
+    },
+    {
+      "label": "door",
+      "name": "Door 3",
+      "category": "Entrance",
+      "icon": "⇥",
+      "keywords": [
+        "entrance",
+        "exit",
+        "way out",
+        "entry"
+      ],
+      "anchor": [
+        -1.684,
+        -0.458,
+        -1.587
+      ],
+      "radius": 0.45,
+      "views": 49,
+      "score": 1.172,
+      "spread": 0.42
+    },
+    {
+      "label": "door",
+      "name": "Door 4",
+      "category": "Entrance",
+      "icon": "⇥",
+      "keywords": [
+        "entrance",
+        "exit",
+        "way out",
+        "entry"
+      ],
+      "anchor": [
+        -1.118,
+        -0.41,
+        -2.896
+      ],
+      "radius": 0.45,
+      "views": 16,
+      "score": 1.002,
+      "spread": 0.075
+    }
+  ]
+}

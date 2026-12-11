@@ -28,6 +28,10 @@ export function createEditor({ THREE, camera, canvas, guide, getSplatMesh, getMa
     <p class="ed-hint"></p>
     <div class="ed-row"><button class="btn primary ed-add" type="button">＋ Add place</button><button class="btn ghost ed-save" type="button">Save</button><button class="btn ghost ed-copy" type="button" title="Copy the places JSON">Copy</button></div>
     <ol class="ed-list"></ol>
+    <section class="ed-sugg" hidden>
+      <div class="ed-head"><span class="eyebrow">DETECTED · SUGGESTED</span><button class="text-btn ed-all" type="button">Accept all</button></div>
+      <ol class="ed-sugg-list"></ol>
+    </section>
     <form class="ed-form" hidden autocomplete="off">
       <label>Name<input name="name" required maxlength="60" /></label>
       <div class="ed-two"><label>Category<input name="category" list="ed-cats" maxlength="30" /></label><label>Icon<input name="icon" maxlength="2" /></label></div>
@@ -182,8 +186,8 @@ export function createEditor({ THREE, camera, canvas, guide, getSplatMesh, getMa
   panel.addEventListener("keyup", (e) => e.stopPropagation());
 
   function fileData() {
-    return { version: 1, pois: pois.map(({ id, name, category, icon, description, keywords, anchor, radius }) =>
-      ({ id, name, category, icon, description, keywords, anchor, radius })) };
+    return { version: 1, pois: pois.map(({ id, name, category, icon, description, keywords, anchor, radius, label }) =>
+      ({ id, name, category, icon, description, keywords, anchor, radius, ...(label ? { label } : {}) })) };
   }
   function poisPath() {
     const m = getManifest();
@@ -212,6 +216,67 @@ export function createEditor({ THREE, camera, canvas, guide, getSplatMesh, getMa
     }
   });
 
+  // ---------- Detected suggestions (scripts/detect_pois.py) ----------
+  let suggestions = [];
+  let dismissed = new Set();
+  const suggKey = () => `${storeKey}:dismissed`;
+  // A suggestion is already covered when a place of the same kind (or any place) sits on that spot.
+  const covered = (s) => pois.some((p) => {
+    const d = Math.hypot(p.anchor[0] - s.anchor[0], p.anchor[2] - s.anchor[2]);
+    return d < 0.5 && (p.label === s.label || p.category === s.category || d < 0.25);
+  });
+  function renderSuggestions() {
+    const open = suggestions.filter((s) => !dismissed.has(s.key) && !covered(s));
+    $(".ed-sugg").hidden = !open.length;
+    $(".ed-sugg-list").replaceChildren(...open.map((s) => {
+      const li = document.createElement("li");
+      const i = document.createElement("i"); i.textContent = s.icon || "◆";
+      const n = document.createElement("span"); n.textContent = s.name;
+      const v = document.createElement("small"); v.textContent = `${s.views} views`;
+      const show = document.createElement("button"); show.type = "button"; show.className = "text-btn"; show.textContent = "↗"; show.title = "Glide there";
+      const ok = document.createElement("button"); ok.type = "button"; ok.className = "text-btn ok"; ok.textContent = "✓"; ok.title = "Accept as a place";
+      const no = document.createElement("button"); no.type = "button"; no.className = "text-btn"; no.textContent = "✕"; no.title = "Dismiss";
+      show.addEventListener("click", () => {
+        marker.position.set(...s.anchor); marker.visible = true;
+        setTimeout(() => { marker.visible = false; }, 2500);
+        guide.jumpTo({ id: `suggestion-${s.key}`, name: s.name, category: s.category, icon: s.icon, anchor: s.anchor, radius: s.radius });
+      });
+      ok.addEventListener("click", () => accept([s]));
+      no.addEventListener("click", () => {
+        dismissed.add(s.key);
+        try { localStorage.setItem(suggKey(), JSON.stringify([...dismissed])); } catch { /* ignore */ }
+        renderSuggestions();
+      });
+      li.append(i, n, v, show, ok, no);
+      return li;
+    }));
+    $(".ed-sugg").dataset.open = String(open.length);
+    return open;
+  }
+  function accept(list) {
+    for (const s of list) {
+      const p = { id: uniqueId(s.name), name: s.name, category: s.category, icon: s.icon, description: "",
+        keywords: [...(s.keywords || [])], anchor: [...s.anchor], radius: s.radius ?? 0.45, label: s.label };
+      pois.push(p);
+      selected = p;
+    }
+    apply(); fillForm(); renderSuggestions();
+    toast(list.length === 1 ? `Added ${list[0].name}` : `Added ${list.length} detected places`);
+  }
+  $(".ed-all").addEventListener("click", () => accept(renderSuggestions()));
+  async function loadSuggestions() {
+    suggestions = [];
+    const path = poisPath().replace(/\.pois\.json$/, ".poi-suggestions.json");
+    try {
+      const res = await fetch(new URL(path, location.href), { cache: "no-cache" });
+      if (res.ok && !(res.headers.get("content-type") || "").includes("text/html")) {
+        suggestions = ((await res.json()).suggestions || []).map((s, k) => ({ ...s, key: `${s.label}@${s.anchor.map((v) => v.toFixed(2)).join(",")}` || String(k) }));
+      }
+    } catch { /* no suggestions for this space */ }
+    try { dismissed = new Set(JSON.parse(localStorage.getItem(suggKey()) || "[]")); } catch { dismissed = new Set(); }
+    renderSuggestions();
+  }
+
   // ---------- Room switches ----------
   function attach(scene) {
     if (marker.parent !== scene) scene.add(marker);
@@ -225,6 +290,7 @@ export function createEditor({ THREE, camera, canvas, guide, getSplatMesh, getMa
     } else dirty = false;
     selected = null; armed = null;
     hint(); renderList(); fillForm();
+    loadSuggestions();
   }
   window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
   return { attach };

@@ -21,6 +21,7 @@ plan; the table says what a commercial deployment would use instead.
 | nerfstudio | 1.1.5 | `ns-process-data`, `ns-train splatfacto`, `ns-export` | Apache-2.0 | Yes | <https://github.com/nerfstudio-project/nerfstudio> |
 | gsplat | 1.4.0 (pinned by nerfstudio) | CUDA Gaussian rasterisation | Apache-2.0 | Yes | <https://github.com/nerfstudio-project/gsplat> |
 | PyTorch | 2.7.1 + CUDA 12.8 | Training backend | BSD-3-Clause | Yes | <https://pytorch.org> |
+| OWLv2 (google/owlv2-base-patch16-ensemble) | checkpoint from Hugging Face, run with transformers 4.46.3 | Open-vocabulary object detection for automatic place suggestions (`scripts/detect_pois.py`) | Apache-2.0 (model and transformers) | Yes | <https://huggingface.co/google/owlv2-base-patch16-ensemble> |
 | NVIDIA CUDA Toolkit | 12.8 | Compiling gsplat kernels | NVIDIA CUDA EULA | Yes (free to use; redistribution rules do not apply because we do not ship it) | <https://developer.nvidia.com/cuda-toolkit> |
 | Spark | 2.3.1 | WebGL2 Gaussian-splat renderer for three.js | MIT | Yes | <https://github.com/sparkjsdev/spark> |
 | three.js | 0.186.1 | 3D engine, camera, render loop | MIT | Yes | <https://threejs.org> |
